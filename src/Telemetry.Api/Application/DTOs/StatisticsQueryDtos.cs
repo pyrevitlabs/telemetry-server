@@ -1,40 +1,74 @@
 namespace Telemetry.Api.Application.DTOs;
 
+/// <summary>
+/// Filters used when querying aggregated statistics.
+/// </summary>
 public sealed class StatisticsQueryFilter
 {
+    /// <summary>Inclusive start date in UTC.</summary>
     public DateTime? FromUtc { get; init; }
+    /// <summary>Inclusive end date in UTC.</summary>
     public DateTime? ToUtc { get; init; }
+    /// <summary>Optional extension identifier.</summary>
     public string? ExtensionId { get; init; }
+    /// <summary>Optional command identifier.</summary>
     public string? CommandId { get; init; }
+    /// <summary>Optional Revit version.</summary>
     public string? RevitVersion { get; init; }
 }
 
+/// <summary>
+/// Ranked statistic value.
+/// </summary>
 public sealed class StatisticsValueDto
 {
+    /// <summary>Value represented by the row.</summary>
     public required string Key { get; init; }
+    /// <summary>Total count for the value.</summary>
     public long Count { get; init; }
+    /// <summary>Number of distinct users for the value.</summary>
     public long UniqueUsers { get; init; }
 }
 
+/// <summary>
+/// Daily statistic trend value.
+/// </summary>
 public sealed class StatisticsTrendDto
 {
+    /// <summary>UTC date represented by the row.</summary>
     public DateTime DateUtc { get; init; }
+    /// <summary>Total count for the date.</summary>
     public long Count { get; init; }
+    /// <summary>Number of distinct users for the date.</summary>
     public long UniqueUsers { get; init; }
 }
 
+/// <summary>
+/// Aggregated command execution results.
+/// </summary>
 public sealed class CommandResultStatisticsDto
 {
+    /// <summary>Number of successful executions.</summary>
     public long SuccessCount { get; init; }
+    /// <summary>Number of failed executions.</summary>
     public long ErrorCount { get; init; }
+    /// <summary>Number of cancelled executions.</summary>
     public long CancelCount { get; init; }
+    /// <summary>Number of executions with an unknown result code.</summary>
     public long UnknownCount { get; init; }
 }
 
+/// <summary>
+/// Aggregated statistics for a Revit event type.
+/// </summary>
 public sealed class EventStatisticsDto
 {
+    /// <summary>Revit event type.</summary>
     public required string EventType { get; init; }
+    /// <summary>Total number of events.</summary>
     public long EventCount { get; init; }
+    /// <summary>Number of cancelled events.</summary>
     public long CancelCount { get; init; }
+    /// <summary>Number of distinct users for the event type.</summary>
     public long UniqueUsers { get; init; }
 }
