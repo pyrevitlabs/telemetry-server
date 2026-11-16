@@ -22,7 +22,7 @@ internal sealed class EfStatisticsQueryService(ApplicationDbContext context) : I
         await Commands(filter).GroupBy(_ => 1).Select(group => new CommandResultStatisticsDto {SuccessCount = group.Sum(item => item.SuccessCount), ErrorCount = group.Sum(item => item.ErrorCount), CancelCount = group.Sum(item => item.CancelCount), UnknownCount = group.Sum(item => item.UnknownCount)}).SingleOrDefaultAsync(cancellationToken) ?? new();
 
     public async Task<IReadOnlyCollection<EventStatisticsDto>> GetEventsAsync(StatisticsQueryFilter filter, CancellationToken cancellationToken) =>
-        await Events(filter).GroupBy(item => item.EventType).Select(group => new EventStatisticsDto {EventCount = group.Sum(item => item.EventCount), CancelCount = group.Sum(item => item.CancelCount), UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()}).ToArrayAsync(cancellationToken);
+        await Events(filter).GroupBy(item => item.EventType).Select(group => new EventStatisticsDto {EventType = group.Key, EventCount = group.Sum(item => item.EventCount), CancelCount = group.Sum(item => item.CancelCount), UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()}).ToArrayAsync(cancellationToken);
 
     private IQueryable<Domain.Models.CommandUsageDaily> Commands(StatisticsQueryFilter filter) => Apply(context.CommandUsageDaily.AsNoTracking(), filter);
     private IQueryable<Domain.Models.EventUsageDaily> Events(StatisticsQueryFilter filter)

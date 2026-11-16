@@ -24,7 +24,7 @@ internal sealed class MongoNativeStatisticsQueryService(IMongoDatabase database)
         return new CommandResultStatisticsDto {SuccessCount = items.Sum(item => item.SuccessCount), ErrorCount = items.Sum(item => item.ErrorCount), CancelCount = items.Sum(item => item.CancelCount), UnknownCount = items.Sum(item => item.UnknownCount)};
     }
     public async Task<IReadOnlyCollection<EventStatisticsDto>> GetEventsAsync(StatisticsQueryFilter filter, CancellationToken ct) =>
-        (await Events(filter, ct)).GroupBy(item => item.EventType).Select(group => new EventStatisticsDto {EventCount = group.Sum(item => item.EventCount), CancelCount = group.Sum(item => item.CancelCount), UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()}).ToArray();
+        (await Events(filter, ct)).GroupBy(item => item.EventType).Select(group => new EventStatisticsDto {EventType = group.Key, EventCount = group.Sum(item => item.EventCount), CancelCount = group.Sum(item => item.CancelCount), UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()}).ToArray();
 
     private async Task<List<CommandUsageDaily>> Commands(StatisticsQueryFilter filter, CancellationToken ct)
     {

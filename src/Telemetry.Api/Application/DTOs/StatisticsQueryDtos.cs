@@ -33,6 +33,7 @@ public sealed class CommandResultStatisticsDto
 
 public sealed class EventStatisticsDto
 {
+    public required string EventType { get; init; }
     public long EventCount { get; init; }
     public long CancelCount { get; init; }
     public long UniqueUsers { get; init; }
