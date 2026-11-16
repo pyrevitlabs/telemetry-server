@@ -5,6 +5,8 @@ using Microsoft.OpenApi;
 using Prometheus;
 using Telemetry.Api.Application.Interfaces;
 using Telemetry.Api.Application.Services;
+using Telemetry.Api.Application.Options;
+using Telemetry.Api.Infrastructure;
 using Telemetry.Api.Infrastructure.Persistence;
 using Serilog;
 using MongoDB.Driver;
@@ -96,13 +98,32 @@ if (dbProviderValue?.Equals("mongodb_native") == true)
 
     string mongoDbName = builder.Configuration.GetValue<string>("MongoDbDatabaseName") ?? "pyrevit-telemetry";
     builder.Services.AddSingleton<IMongoClient>(new MongoClient(connectionString));
+    builder.Services.AddSingleton<IMongoDatabase>(provider => provider.GetRequiredService<IMongoClient>().GetDatabase(mongoDbName));
     builder.Services.AddScoped<IApplicationDbContext>(provider =>
         new MongoNativeDbContext(provider.GetRequiredService<IMongoClient>(), mongoDbName));
 }
+
 else
 {
     builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
 }
+
+builder.Services.AddOptions<StatisticsOptions>().BindConfiguration("Statistics");
+builder.Services.AddSingleton<StatisticsAggregator>();
+if (dbProviderValue == "mongodb_native")
+{
+    builder.Services.AddScoped<ITelemetryStatisticsSource, MongoNativeStatisticsSource>();
+    builder.Services.AddScoped<IStatisticsRepository, MongoNativeStatisticsRepository>();
+    builder.Services.AddScoped<IStatisticsJobStateRepository, MongoNativeStatisticsJobStateRepository>();
+}
+else
+{
+    builder.Services.AddScoped<ITelemetryStatisticsSource, EfTelemetryStatisticsSource>();
+    builder.Services.AddScoped<IStatisticsRepository, EfStatisticsRepository>();
+    builder.Services.AddScoped<IStatisticsJobStateRepository, EfStatisticsJobStateRepository>();
+}
+builder.Services.AddScoped<StatisticsProcessor>();
+builder.Services.AddHostedService<StatisticsBackgroundService>();
 
 builder.Services.AddSingleton<IServiceInfo, ServiceInfo>();
 
@@ -167,11 +188,10 @@ try
     Log.Information("Starting migration");
 
     using IServiceScope scope = app.Services.CreateScope();
-    ApplicationDbContext db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
     string? currentDbProvider = builder.Configuration.GetValue<string>("DbProvider")?.ToLower();
     if (currentDbProvider is not "mongodb" && currentDbProvider is not "mongodb_native")
     {
+        ApplicationDbContext db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await db.Database.MigrateAsync();
     }
 
