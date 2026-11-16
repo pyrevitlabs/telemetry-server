@@ -53,6 +53,12 @@ namespace Telemetry.Api.Infrastructure.Persistence
         /// </remarks>
         public DbSet<ScriptRecord> ScriptRecords => Set<ScriptRecord>();
 
+        public DbSet<CommandUsageDaily> CommandUsageDaily => Set<CommandUsageDaily>();
+
+        public DbSet<EventUsageDaily> EventUsageDaily => Set<EventUsageDaily>();
+
+        public DbSet<StatisticsJobState> StatisticsJobStates => Set<StatisticsJobState>();
+
         /// <summary>
         /// Asynchronously adds a new event record to the database context.
         /// </summary>
@@ -174,6 +180,8 @@ namespace Telemetry.Api.Infrastructure.Persistence
 
         private static void ConfigureMongoDbModel(ModelBuilder modelBuilder)
         {
+            ConfigureStatisticsModel(modelBuilder);
+
             modelBuilder.Entity<ScriptRecord>(entity =>
             {
                 entity.Property(e => e.Timestamp)
@@ -191,6 +199,8 @@ namespace Telemetry.Api.Infrastructure.Persistence
 
         private void ConfigureSqlModel(ModelBuilder modelBuilder)
         {
+            ConfigureStatisticsModel(modelBuilder);
+
             modelBuilder.Entity<ScriptRecord>(entity =>
             {
                 entity.OwnsOne(e => e.Trace, trace =>
@@ -217,6 +227,41 @@ namespace Telemetry.Api.Infrastructure.Persistence
                         engine.Property(e => e.SysPaths).HasColumnName(PropertyNames.EngineSysPaths);
                     });
                 });
+            });
+        }
+
+        private static void ConfigureStatisticsModel(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<CommandUsageDaily>(entity =>
+            {
+                entity.HasIndex(e => new
+                {
+                    e.DateUtc,
+                    e.Username,
+                    e.ExtensionId,
+                    e.CommandId,
+                    e.RevitVersion
+                }).IsUnique();
+                entity.HasIndex(e => e.DateUtc);
+                entity.HasIndex(e => e.ExtensionId);
+                entity.HasIndex(e => e.CommandId);
+                entity.HasIndex(e => e.Username);
+                entity.HasIndex(e => e.RevitVersion);
+            });
+
+            modelBuilder.Entity<EventUsageDaily>(entity =>
+            {
+                entity.HasIndex(e => new {e.DateUtc, e.Username, e.EventType, e.RevitVersion}).IsUnique();
+                entity.HasIndex(e => e.DateUtc);
+                entity.HasIndex(e => e.Username);
+                entity.HasIndex(e => e.EventType);
+                entity.HasIndex(e => e.RevitVersion);
+            });
+
+            modelBuilder.Entity<StatisticsJobState>(entity =>
+            {
+                entity.HasIndex(e => new {e.StatisticsType, e.DateUtc}).IsUnique();
+                entity.HasIndex(e => e.DateUtc);
             });
         }
     }
