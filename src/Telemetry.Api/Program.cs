@@ -122,6 +122,14 @@ else
     builder.Services.AddScoped<IStatisticsRepository, EfStatisticsRepository>();
     builder.Services.AddScoped<IStatisticsJobStateRepository, EfStatisticsJobStateRepository>();
 }
+if (dbProviderValue != "mongodb_native")
+{
+    builder.Services.AddScoped<IStatisticsQueryService, EfStatisticsQueryService>();
+}
+else
+{
+    builder.Services.AddScoped<IStatisticsQueryService, MongoNativeStatisticsQueryService>();
+}
 builder.Services.AddScoped<StatisticsProcessor>();
 builder.Services.AddHostedService<StatisticsBackgroundService>();
 
