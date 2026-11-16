@@ -3,8 +3,10 @@ using Telemetry.Api.Domain.Models;
 
 namespace Telemetry.Api.Application.Services;
 
+/// <summary>Aggregates source telemetry into daily statistics.</summary>
 public sealed class StatisticsAggregator
 {
+    /// <summary>Aggregates command executions for a UTC day.</summary>
     public async Task<IReadOnlyCollection<CommandUsageDaily>> AggregateCommandsAsync(
         DateTime dateUtc,
         int batchSize,
@@ -41,6 +43,7 @@ public sealed class StatisticsAggregator
         return groups.Values.Select(item => item.ToModel(day)).ToArray();
     }
 
+    /// <summary>Aggregates Revit events for a UTC day.</summary>
     public async Task<IReadOnlyCollection<EventUsageDaily>> AggregateEventsAsync(
         DateTime dateUtc,
         int batchSize,

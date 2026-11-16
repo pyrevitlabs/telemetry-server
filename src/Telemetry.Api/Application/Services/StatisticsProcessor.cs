@@ -4,6 +4,7 @@ using Telemetry.Api.Application.Options;
 
 namespace Telemetry.Api.Application.Services;
 
+/// <summary>Coordinates aggregation, persistence and job state updates.</summary>
 public sealed class StatisticsProcessor(
     ITelemetryStatisticsSource source,
     IStatisticsRepository repository,
@@ -14,6 +15,7 @@ public sealed class StatisticsProcessor(
 {
     private const string AlgorithmVersion = "1";
 
+    /// <summary>Processes command and event aggregates for one UTC day.</summary>
     public async Task ProcessDayAsync(DateTime dateUtc, CancellationToken cancellationToken)
     {
         DateTime day = DateTime.SpecifyKind(dateUtc.Date, DateTimeKind.Utc);

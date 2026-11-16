@@ -53,10 +53,13 @@ namespace Telemetry.Api.Infrastructure.Persistence
         /// </remarks>
         public DbSet<ScriptRecord> ScriptRecords => Set<ScriptRecord>();
 
+        /// <summary>Daily command usage aggregates.</summary>
         public DbSet<CommandUsageDaily> CommandUsageDaily => Set<CommandUsageDaily>();
 
+        /// <summary>Daily event usage aggregates.</summary>
         public DbSet<EventUsageDaily> EventUsageDaily => Set<EventUsageDaily>();
 
+        /// <summary>Statistics processing job states.</summary>
         public DbSet<StatisticsJobState> StatisticsJobStates => Set<StatisticsJobState>();
 
         /// <summary>
