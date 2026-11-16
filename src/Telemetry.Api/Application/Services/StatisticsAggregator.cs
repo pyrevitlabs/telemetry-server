@@ -15,7 +15,7 @@ public sealed class StatisticsAggregator
         DateTime nextDay = day.AddDays(1);
         Dictionary<CommandKey, CommandAccumulator> groups = new();
 
-        await foreach (ScriptRecord record in source.ReadScriptsAsync(day, nextDay, batchSize, cancellationToken))
+        await foreach (ScriptRecord record in source.ReadScriptsAsync(day, nextDay, batchSize, cancellationToken).WithCancellation(cancellationToken))
         {
             DateTime executionUtc = record.ExecTimestamp.UtcDateTime;
             if (executionUtc < day || executionUtc >= nextDay)
@@ -51,7 +51,7 @@ public sealed class StatisticsAggregator
         DateTime nextDay = day.AddDays(1);
         Dictionary<EventKey, EventAccumulator> groups = new();
 
-        await foreach (EventRecord record in source.ReadEventsAsync(day, nextDay, batchSize, cancellationToken))
+        await foreach (EventRecord record in source.ReadEventsAsync(day, nextDay, batchSize, cancellationToken).WithCancellation(cancellationToken))
         {
             DateTime eventUtc = record.Timestamp.UtcDateTime;
             if (eventUtc < day || eventUtc >= nextDay)

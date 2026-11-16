@@ -79,6 +79,25 @@ variables include:
 - `ConnectionStrings__DefaultConnection`: The connection string for the selected database.
 - `ASPNETCORE_HTTP_PORTS`: The port the API listens to on (default: `8080`).
 
+## Aggregated statistics
+
+Daily command and Revit event aggregates are stored in the configured database. The worker runs in
+UTC and is configured through the `Statistics` section:
+
+```json
+"Statistics": {
+  "Enabled": true,
+  "ScheduleUtc": "02:00",
+  "ReprocessDays": 3,
+  "InitialBackfillDays": 90,
+  "BatchSize": 5000
+}
+```
+
+New endpoints are available under `/api/v2/statistics`: `commands/top`, `extensions/top`,
+`users/top`, `trend`, `commands/results`, and `events`. Supported filters include `fromUtc`,
+`toUtc`, `extensionId`, `commandId`, and `revitVersion` where applicable.
+
 ## API Endpoints
 
 The API is versioned (currently `v2`).
