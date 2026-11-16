@@ -1,4 +1,5 @@
 using Telemetry.Api.Application.Interfaces;
+using Telemetry.Api.Application.Services;
 using Telemetry.Api.Domain.Models;
 
 namespace Telemetry.Api.UnitTests.Application.Services;
@@ -58,37 +59,44 @@ public class StatisticsAggregatorTests
     }
 
     private static ScriptRecord Script(DateTime timestamp, string username, string extension,
-        string commandId, string commandName, string revitVersion, int resultCode) => new()
+        string commandId, string commandName, string revitVersion, int resultCode)
     {
-        Id = Guid.NewGuid(),
-        Timestamp = timestamp,
-        ExecTimestamp = timestamp,
-        Username = username,
-        RevitBuild = "build",
-        RevitVersion = revitVersion,
-        PyRevitVersion = "pyrevit",
-        CloneName = "clone",
-        ExecId = Guid.NewGuid().ToString(),
-        CommandBundle = "bundle",
-        CommandExtension = extension,
-        CommandName = commandName,
-        CommandUniqueName = commandId,
-        ResultCode = resultCode,
-        ScriptPath = "script.py",
-        Trace = new TraceInfo {Message = "message", Engine = new EngineInfo {Type = "engine", Version = "1"}}
-    };
+        return new ScriptRecord
+        {
+            Id = Guid.NewGuid(),
+            Timestamp = timestamp,
+            ExecTimestamp = timestamp,
+            Username = username,
+            RevitBuild = "build",
+            RevitVersion = revitVersion,
+            PyRevitVersion = "pyrevit",
+            CloneName = "clone",
+            ExecId = Guid.NewGuid().ToString(),
+            CommandBundle = "bundle",
+            CommandExtension = extension,
+            CommandName = commandName,
+            CommandUniqueName = commandId,
+            ResultCode = resultCode,
+            ScriptPath = "script.py",
+            Trace = new TraceInfo {Message = "message", Engine = new EngineInfo {Type = "engine", Version = "1"}}
+        };
+    }
 
-    private static EventRecord Event(DateTime timestamp, string username, string type, string version, bool cancelled) => new()
+    private static EventRecord Event(DateTime timestamp, string username, string type, string version,
+        bool cancelled)
     {
-        Id = Guid.NewGuid(),
-        HandlerId = Guid.NewGuid(),
-        EventType = type,
-        Timestamp = timestamp,
-        Username = username,
-        RevitBuild = "build",
-        RevitVersion = version,
-        Cancelled = cancelled
-    };
+        return new EventRecord
+        {
+            Id = Guid.NewGuid(),
+            HandlerId = Guid.NewGuid(),
+            EventType = type,
+            Timestamp = timestamp,
+            Username = username,
+            RevitBuild = "build",
+            RevitVersion = version,
+            Cancelled = cancelled
+        };
+    }
 
     private sealed class FakeSource : ITelemetryStatisticsSource
     {
@@ -96,7 +104,9 @@ public class StatisticsAggregatorTests
         public IReadOnlyCollection<EventRecord> Events { get; init; } = [];
 
         public async IAsyncEnumerable<ScriptRecord> ReadScriptsAsync(DateTime fromUtc, DateTime toUtc,
-            int batchSize, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+            int batchSize,
+            [System.Runtime.CompilerServices.EnumeratorCancellation]
+            CancellationToken cancellationToken)
         {
             foreach (ScriptRecord item in Scripts)
             {
@@ -107,7 +117,9 @@ public class StatisticsAggregatorTests
         }
 
         public async IAsyncEnumerable<EventRecord> ReadEventsAsync(DateTime fromUtc, DateTime toUtc,
-            int batchSize, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+            int batchSize,
+            [System.Runtime.CompilerServices.EnumeratorCancellation]
+            CancellationToken cancellationToken)
         {
             foreach (EventRecord item in Events)
             {

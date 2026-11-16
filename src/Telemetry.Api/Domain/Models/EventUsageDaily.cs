@@ -28,8 +28,10 @@ public sealed class EventUsageDaily
 
     /// <summary>Total events.</summary>
     public long EventCount { get; init; }
+
     /// <summary>Cancelled events.</summary>
     public long CancelCount { get; init; }
+
     /// <summary>Latest event timestamp in UTC.</summary>
     public DateTime LastEventUtc { get; init; }
 }

@@ -10,7 +10,6 @@ using Telemetry.Api.Infrastructure;
 using Telemetry.Api.Infrastructure.Persistence;
 using Serilog;
 using MongoDB.Driver;
-using System.Reflection;
 using System.Runtime.Loader;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -98,7 +97,8 @@ if (dbProviderValue?.Equals("mongodb_native") == true)
 
     string mongoDbName = builder.Configuration.GetValue<string>("MongoDbDatabaseName") ?? "pyrevit-telemetry";
     builder.Services.AddSingleton<IMongoClient>(new MongoClient(connectionString));
-    builder.Services.AddSingleton<IMongoDatabase>(provider => provider.GetRequiredService<IMongoClient>().GetDatabase(mongoDbName));
+    builder.Services.AddSingleton<IMongoDatabase>(provider =>
+        provider.GetRequiredService<IMongoClient>().GetDatabase(mongoDbName));
     builder.Services.AddScoped<IApplicationDbContext>(provider =>
         new MongoNativeDbContext(provider.GetRequiredService<IMongoClient>(), mongoDbName));
 }
@@ -122,6 +122,7 @@ else
     builder.Services.AddScoped<IStatisticsRepository, EfStatisticsRepository>();
     builder.Services.AddScoped<IStatisticsJobStateRepository, EfStatisticsJobStateRepository>();
 }
+
 if (dbProviderValue != "mongodb_native")
 {
     builder.Services.AddScoped<IStatisticsQueryService, EfStatisticsQueryService>();
@@ -130,6 +131,7 @@ else
 {
     builder.Services.AddScoped<IStatisticsQueryService, MongoNativeStatisticsQueryService>();
 }
+
 builder.Services.AddScoped<StatisticsProcessor>();
 builder.Services.AddHostedService<StatisticsBackgroundService>();
 

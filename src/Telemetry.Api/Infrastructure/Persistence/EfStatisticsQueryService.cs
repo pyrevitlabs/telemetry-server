@@ -4,43 +4,160 @@ using Telemetry.Api.Application.Interfaces;
 
 namespace Telemetry.Api.Infrastructure.Persistence;
 
-internal sealed class EfStatisticsQueryService(ApplicationDbContext context) : IStatisticsQueryService
+internal sealed class EfStatisticsQueryService : IStatisticsQueryService
 {
-    public async Task<IReadOnlyCollection<StatisticsValueDto>> GetTopCommandsAsync(StatisticsQueryFilter filter, int limit, CancellationToken cancellationToken) =>
-        await Commands(filter).GroupBy(item => item.CommandId).Select(group => new StatisticsValueDto {Key = group.Key, Count = group.Sum(item => item.ExecutionCount), UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()}).OrderByDescending(item => item.Count).Take(limit).ToArrayAsync(cancellationToken);
+    private readonly ApplicationDbContext _context;
 
-    public async Task<IReadOnlyCollection<StatisticsValueDto>> GetTopExtensionsAsync(StatisticsQueryFilter filter, int limit, CancellationToken cancellationToken) =>
-        await Commands(filter).GroupBy(item => item.ExtensionId).Select(group => new StatisticsValueDto {Key = group.Key, Count = group.Sum(item => item.ExecutionCount), UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()}).OrderByDescending(item => item.Count).Take(limit).ToArrayAsync(cancellationToken);
+    public EfStatisticsQueryService(ApplicationDbContext context)
+    {
+        _context = context;
+    }
 
-    public async Task<IReadOnlyCollection<StatisticsValueDto>> GetTopUsersAsync(StatisticsQueryFilter filter, int limit, CancellationToken cancellationToken) =>
-        await Commands(filter).GroupBy(item => item.Username).Select(group => new StatisticsValueDto {Key = group.Key, Count = group.Sum(item => item.ExecutionCount), UniqueUsers = 1}).OrderByDescending(item => item.Count).Take(limit).ToArrayAsync(cancellationToken);
+    public async Task<IReadOnlyCollection<StatisticsValueDto>> GetTopCommandsAsync(StatisticsQueryFilter filter,
+        int limit, CancellationToken cancellationToken)
+    {
+        return await Commands(filter)
+            .GroupBy(item => item.CommandId)
+            .Select(group =>
+                new StatisticsValueDto
+                {
+                    Key = group.Key,
+                    Count = group.Sum(item => item.ExecutionCount),
+                    UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()
+                })
+            .OrderByDescending(item => item.Count)
+            .Take(limit).ToArrayAsync(cancellationToken);
+    }
 
-    public async Task<IReadOnlyCollection<StatisticsTrendDto>> GetTrendAsync(StatisticsQueryFilter filter, CancellationToken cancellationToken) =>
-        await Commands(filter).GroupBy(item => item.DateUtc).Select(group => new StatisticsTrendDto {DateUtc = group.Key, Count = group.Sum(item => item.ExecutionCount), UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()}).OrderBy(item => item.DateUtc).ToArrayAsync(cancellationToken);
+    public async Task<IReadOnlyCollection<StatisticsValueDto>> GetTopExtensionsAsync(StatisticsQueryFilter filter,
+        int limit, CancellationToken cancellationToken)
+    {
+        return await Commands(filter)
+            .GroupBy(item => item.ExtensionId)
+            .Select(group =>
+                new StatisticsValueDto
+                {
+                    Key = group.Key,
+                    Count = group.Sum(item => item.ExecutionCount),
+                    UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()
+                })
+            .OrderByDescending(item => item.Count)
+            .Take(limit).ToArrayAsync(cancellationToken);
+    }
 
-    public async Task<CommandResultStatisticsDto> GetCommandResultsAsync(StatisticsQueryFilter filter, CancellationToken cancellationToken) =>
-        await Commands(filter).GroupBy(_ => 1).Select(group => new CommandResultStatisticsDto {SuccessCount = group.Sum(item => item.SuccessCount), ErrorCount = group.Sum(item => item.ErrorCount), CancelCount = group.Sum(item => item.CancelCount), UnknownCount = group.Sum(item => item.UnknownCount)}).SingleOrDefaultAsync(cancellationToken) ?? new();
+    public async Task<IReadOnlyCollection<StatisticsValueDto>> GetTopUsersAsync(StatisticsQueryFilter filter,
+        int limit, CancellationToken cancellationToken)
+    {
+        return await Commands(filter)
+            .GroupBy(item => item.Username)
+            .Select(group => new StatisticsValueDto
+            {
+                Key = group.Key, Count = group.Sum(item => item.ExecutionCount), UniqueUsers = 1
+            })
+            .OrderByDescending(item => item.Count)
+            .Take(limit)
+            .ToArrayAsync(cancellationToken);
+    }
 
-    public async Task<IReadOnlyCollection<EventStatisticsDto>> GetEventsAsync(StatisticsQueryFilter filter, CancellationToken cancellationToken) =>
-        await Events(filter).GroupBy(item => item.EventType).Select(group => new EventStatisticsDto {EventType = group.Key, EventCount = group.Sum(item => item.EventCount), CancelCount = group.Sum(item => item.CancelCount), UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()}).ToArrayAsync(cancellationToken);
+    public async Task<IReadOnlyCollection<StatisticsTrendDto>> GetTrendAsync(StatisticsQueryFilter filter,
+        CancellationToken cancellationToken)
+    {
+        return await Commands(filter)
+            .GroupBy(item => item.DateUtc)
+            .Select(group =>
+                new StatisticsTrendDto
+                {
+                    DateUtc = group.Key,
+                    Count = group.Sum(item => item.ExecutionCount),
+                    UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()
+                })
+            .OrderBy(item => item.DateUtc)
+            .ToArrayAsync(cancellationToken);
+    }
 
-    private IQueryable<Domain.Models.CommandUsageDaily> Commands(StatisticsQueryFilter filter) => Apply(context.CommandUsageDaily.AsNoTracking(), filter);
+    public async Task<CommandResultStatisticsDto> GetCommandResultsAsync(StatisticsQueryFilter filter,
+        CancellationToken cancellationToken)
+    {
+        return await Commands(filter)
+            .GroupBy(_ => 1)
+            .Select(group => new CommandResultStatisticsDto
+            {
+                SuccessCount = group.Sum(item => item.SuccessCount),
+                ErrorCount = group.Sum(item => item.ErrorCount),
+                CancelCount = group.Sum(item => item.CancelCount),
+                UnknownCount = group.Sum(item => item.UnknownCount)
+            })
+            .SingleOrDefaultAsync(cancellationToken) ?? new CommandResultStatisticsDto();
+    }
+
+    public async Task<IReadOnlyCollection<EventStatisticsDto>> GetEventsAsync(StatisticsQueryFilter filter,
+        CancellationToken cancellationToken)
+    {
+        return await Events(filter).GroupBy(item => item.EventType).Select(group =>
+                new EventStatisticsDto
+                {
+                    EventType = group.Key,
+                    EventCount = group.Sum(item => item.EventCount),
+                    CancelCount = group.Sum(item => item.CancelCount),
+                    UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()
+                })
+            .ToArrayAsync(cancellationToken);
+    }
+
+    private IQueryable<Domain.Models.CommandUsageDaily> Commands(StatisticsQueryFilter filter)
+    {
+        return Apply(_context.CommandUsageDaily.AsNoTracking(), filter);
+    }
+
     private IQueryable<Domain.Models.EventUsageDaily> Events(StatisticsQueryFilter filter)
     {
-        IQueryable<Domain.Models.EventUsageDaily> query = context.EventUsageDaily.AsNoTracking();
-        if (filter.FromUtc.HasValue) query = query.Where(item => item.DateUtc >= filter.FromUtc.Value.Date);
-        if (filter.ToUtc.HasValue) query = query.Where(item => item.DateUtc < filter.ToUtc.Value.Date.AddDays(1));
-        if (!string.IsNullOrWhiteSpace(filter.RevitVersion)) query = query.Where(item => item.RevitVersion == filter.RevitVersion);
+        IQueryable<Domain.Models.EventUsageDaily> query = _context.EventUsageDaily.AsNoTracking();
+        if (filter.FromUtc.HasValue)
+        {
+            query = query.Where(item => item.DateUtc >= filter.FromUtc.Value.Date);
+        }
+
+        if (filter.ToUtc.HasValue)
+        {
+            query = query.Where(item => item.DateUtc < filter.ToUtc.Value.Date.AddDays(1));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.RevitVersion))
+        {
+            query = query.Where(item => item.RevitVersion == filter.RevitVersion);
+        }
+
         return query;
     }
 
-    private static IQueryable<Domain.Models.CommandUsageDaily> Apply(IQueryable<Domain.Models.CommandUsageDaily> query, StatisticsQueryFilter filter)
+    private static IQueryable<Domain.Models.CommandUsageDaily> Apply(
+        IQueryable<Domain.Models.CommandUsageDaily> query, StatisticsQueryFilter filter)
     {
-        if (filter.FromUtc.HasValue) query = query.Where(item => item.DateUtc >= filter.FromUtc.Value.Date);
-        if (filter.ToUtc.HasValue) query = query.Where(item => item.DateUtc < filter.ToUtc.Value.Date.AddDays(1));
-        if (!string.IsNullOrWhiteSpace(filter.ExtensionId)) query = query.Where(item => item.ExtensionId == filter.ExtensionId);
-        if (!string.IsNullOrWhiteSpace(filter.CommandId)) query = query.Where(item => item.CommandId == filter.CommandId);
-        if (!string.IsNullOrWhiteSpace(filter.RevitVersion)) query = query.Where(item => item.RevitVersion == filter.RevitVersion);
+        if (filter.FromUtc.HasValue)
+        {
+            query = query.Where(item => item.DateUtc >= filter.FromUtc.Value.Date);
+        }
+
+        if (filter.ToUtc.HasValue)
+        {
+            query = query.Where(item => item.DateUtc < filter.ToUtc.Value.Date.AddDays(1));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.ExtensionId))
+        {
+            query = query.Where(item => item.ExtensionId == filter.ExtensionId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.CommandId))
+        {
+            query = query.Where(item => item.CommandId == filter.CommandId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.RevitVersion))
+        {
+            query = query.Where(item => item.RevitVersion == filter.RevitVersion);
+        }
+
         return query;
     }
 }

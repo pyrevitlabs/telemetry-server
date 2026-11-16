@@ -93,7 +93,8 @@ Content-Type: application/json
 GET {{Telemetry_Api_HostAddress}}/metrics
 
 ### Get Top Commands
-GET {{Telemetry_Api_HostAddress}}/api/v2/statistics/commands/top?fromUtc=2026-01-01&toUtc=2026-01-31&revitVersion=2026&limit=20
+GET {{Telemetry_Api_HostAddress}}/api/v2/statistics/commands/top?fromUtc=2026-01-01&toUtc=2026-01-31&revitVersion=2026&
+    limit=20
 Accept: application/json
 
 ### Get Top Extensions
@@ -101,7 +102,8 @@ GET {{Telemetry_Api_HostAddress}}/api/v2/statistics/extensions/top?fromUtc=2026-
 Accept: application/json
 
 ### Get Top Users
-GET {{Telemetry_Api_HostAddress}}/api/v2/statistics/users/top?fromUtc=2026-01-01&toUtc=2026-01-31&extensionId=ext-abc&limit=20
+GET {{Telemetry_Api_HostAddress}}/api/v2/statistics/users/top?fromUtc=2026-01-01&toUtc=2026-01-31&extensionId=ext-abc&
+    limit=20
 Accept: application/json
 
 ### Get Command Trend
@@ -109,7 +111,8 @@ GET {{Telemetry_Api_HostAddress}}/api/v2/statistics/trend?fromUtc=2026-01-01&toU
 Accept: application/json
 
 ### Get Command Results
-GET {{Telemetry_Api_HostAddress}}/api/v2/statistics/commands/results?fromUtc=2026-01-01&toUtc=2026-01-31&revitVersion=2026
+GET {{Telemetry_Api_HostAddress}}/api/v2/statistics/commands/results?fromUtc=2026-01-01&toUtc=2026-01-31&
+    revitVersion=2026
 Accept: application/json
 
 ### Get Revit Event Statistics

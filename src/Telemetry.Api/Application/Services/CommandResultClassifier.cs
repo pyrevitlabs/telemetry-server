@@ -5,10 +5,13 @@ public enum CommandResult
 {
     /// <summary>The command completed successfully.</summary>
     Success,
+
     /// <summary>The command failed.</summary>
     Error,
+
     /// <summary>The command was cancelled.</summary>
     Cancel,
+
     /// <summary>The source result code is not recognized.</summary>
     Unknown
 }
@@ -17,11 +20,14 @@ public enum CommandResult
 public static class CommandResultClassifier
 {
     /// <summary>Classifies a source result code without treating unknown values as errors.</summary>
-    public static CommandResult Classify(int resultCode) => resultCode switch
+    public static CommandResult Classify(int resultCode)
     {
-        0 => CommandResult.Success,
-        1 => CommandResult.Error,
-        2 => CommandResult.Cancel,
-        _ => CommandResult.Unknown
-    };
+        return resultCode switch
+        {
+            0 => CommandResult.Success,
+            1 => CommandResult.Error,
+            2 => CommandResult.Cancel,
+            _ => CommandResult.Unknown
+        };
+    }
 }

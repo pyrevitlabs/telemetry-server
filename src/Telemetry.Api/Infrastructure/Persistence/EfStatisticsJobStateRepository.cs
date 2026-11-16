@@ -4,19 +4,32 @@ using Telemetry.Api.Domain.Models;
 
 namespace Telemetry.Api.Infrastructure.Persistence;
 
-internal sealed class EfStatisticsJobStateRepository(ApplicationDbContext context) : IStatisticsJobStateRepository
+internal sealed class EfStatisticsJobStateRepository : IStatisticsJobStateRepository
 {
+    private readonly ApplicationDbContext _context;
+
+    public EfStatisticsJobStateRepository(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
     public Task<StatisticsJobState?> GetAsync(string statisticsType, DateTime dateUtc,
-        CancellationToken cancellationToken) => context.StatisticsJobStates.AsNoTracking()
-        .SingleOrDefaultAsync(item => item.StatisticsType == statisticsType && item.DateUtc == dateUtc,
-            cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        return _context.StatisticsJobStates.AsNoTracking()
+            .SingleOrDefaultAsync(item =>
+                    item.StatisticsType == statisticsType && item.DateUtc == dateUtc,
+                cancellationToken);
+    }
 
     public async Task<bool> TryStartAsync(string statisticsType, DateTime dateUtc,
         string algorithmVersion, CancellationToken cancellationToken)
     {
-        StatisticsJobState? existing = await context.StatisticsJobStates
-            .SingleOrDefaultAsync(item => item.StatisticsType == statisticsType && item.DateUtc == dateUtc,
+        StatisticsJobState? existing = await _context.StatisticsJobStates
+            .SingleOrDefaultAsync(item => 
+                    item.StatisticsType == statisticsType && item.DateUtc == dateUtc,
                 cancellationToken);
+        
         if (existing is {Status: "running"})
         {
             return false;
@@ -24,19 +37,20 @@ internal sealed class EfStatisticsJobStateRepository(ApplicationDbContext contex
 
         if (existing == null)
         {
-            await context.StatisticsJobStates.AddAsync(new StatisticsJobState
-            {
-                Id = Guid.NewGuid(),
-                StatisticsType = statisticsType,
-                DateUtc = dateUtc,
-                Status = "running",
-                StartedUtc = DateTime.UtcNow,
-                AlgorithmVersion = algorithmVersion
-            }, cancellationToken);
+            await _context.StatisticsJobStates.AddAsync(
+                new StatisticsJobState
+                {
+                    Id = Guid.NewGuid(),
+                    StatisticsType = statisticsType,
+                    DateUtc = dateUtc,
+                    Status = "running",
+                    StartedUtc = DateTime.UtcNow,
+                    AlgorithmVersion = algorithmVersion
+                }, cancellationToken);
         }
         else
         {
-            context.StatisticsJobStates.Update(new StatisticsJobState
+            _context.StatisticsJobStates.Update(new StatisticsJobState
             {
                 Id = existing.Id,
                 StatisticsType = statisticsType,
@@ -49,7 +63,7 @@ internal sealed class EfStatisticsJobStateRepository(ApplicationDbContext contex
 
         try
         {
-            await context.SaveChangesAsync(cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
             return true;
         }
         catch (DbUpdateException)
@@ -72,15 +86,15 @@ internal sealed class EfStatisticsJobStateRepository(ApplicationDbContext contex
             CompletedUtc = completedUtc,
             AlgorithmVersion = state.AlgorithmVersion
         };
-        context.StatisticsJobStates.Update(state);
-        await context.SaveChangesAsync(cancellationToken);
+        _context.StatisticsJobStates.Update(state);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task MarkFailedAsync(string statisticsType, DateTime dateUtc,
         string error, CancellationToken cancellationToken)
     {
         StatisticsJobState state = await RequiredAsync(statisticsType, dateUtc, cancellationToken);
-        context.StatisticsJobStates.Update(new StatisticsJobState
+        _context.StatisticsJobStates.Update(new StatisticsJobState
         {
             Id = state.Id,
             StatisticsType = state.StatisticsType,
@@ -90,11 +104,14 @@ internal sealed class EfStatisticsJobStateRepository(ApplicationDbContext contex
             AlgorithmVersion = state.AlgorithmVersion,
             Error = error
         });
-        await context.SaveChangesAsync(cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     private Task<StatisticsJobState> RequiredAsync(string statisticsType, DateTime dateUtc,
-        CancellationToken cancellationToken) => context.StatisticsJobStates
-        .SingleAsync(item => item.StatisticsType == statisticsType && item.DateUtc == dateUtc,
-            cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        return _context.StatisticsJobStates
+            .SingleAsync(item => item.StatisticsType == statisticsType && item.DateUtc == dateUtc,
+                cancellationToken);
+    }
 }

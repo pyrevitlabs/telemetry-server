@@ -36,14 +36,19 @@ public sealed class CommandUsageDaily
 
     /// <summary>Total executions.</summary>
     public long ExecutionCount { get; init; }
+
     /// <summary>Successful executions.</summary>
     public long SuccessCount { get; init; }
+
     /// <summary>Failed executions.</summary>
     public long ErrorCount { get; init; }
+
     /// <summary>Cancelled executions.</summary>
     public long CancelCount { get; init; }
+
     /// <summary>Executions with unknown result codes.</summary>
     public long UnknownCount { get; init; }
+
     /// <summary>Latest execution timestamp in UTC.</summary>
     public DateTime LastExecutionUtc { get; init; }
 }

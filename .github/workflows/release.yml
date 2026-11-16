@@ -101,7 +101,7 @@ jobs:
         run: |
           VERSION=${GITHUB_REF_NAME}
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-          
+
       - name: Create zip
         run: |
           cd ${{ env.PUBLISH_PATH }}

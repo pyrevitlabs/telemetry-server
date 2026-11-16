@@ -4,17 +4,31 @@ using Telemetry.Api.Domain.Models;
 
 namespace Telemetry.Api.Infrastructure.Persistence;
 
-internal sealed class EfStatisticsRepository(ApplicationDbContext context) : IStatisticsRepository
+internal sealed class EfStatisticsRepository : IStatisticsRepository
 {
+    private readonly ApplicationDbContext _context;
+
+    public EfStatisticsRepository(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
     public async Task ReplaceCommandUsageAsync(DateTime dateUtc,
         IReadOnlyCollection<CommandUsageDaily> items, CancellationToken cancellationToken)
     {
         await using Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? transaction =
-            context.Database.IsRelational() ? await context.Database.BeginTransactionAsync(cancellationToken) : null;
-        await context.CommandUsageDaily.Where(item => item.DateUtc == dateUtc)
+            _context.Database.IsRelational()
+                ? await _context.Database.BeginTransactionAsync(cancellationToken)
+                : null;
+        
+        await _context.CommandUsageDaily
+            .Where(item => item.DateUtc == dateUtc)
             .ExecuteDeleteAsync(cancellationToken);
-        await context.CommandUsageDaily.AddRangeAsync(items, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
+        
+        await _context.CommandUsageDaily.AddRangeAsync(items, cancellationToken);
+        
+        await _context.SaveChangesAsync(cancellationToken);
+       
         if (transaction != null)
         {
             await transaction.CommitAsync(cancellationToken);
@@ -25,11 +39,18 @@ internal sealed class EfStatisticsRepository(ApplicationDbContext context) : ISt
         IReadOnlyCollection<EventUsageDaily> items, CancellationToken cancellationToken)
     {
         await using Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? transaction =
-            context.Database.IsRelational() ? await context.Database.BeginTransactionAsync(cancellationToken) : null;
-        await context.EventUsageDaily.Where(item => item.DateUtc == dateUtc)
+            _context.Database.IsRelational()
+                ? await _context.Database.BeginTransactionAsync(cancellationToken)
+                : null;
+        
+        await _context.EventUsageDaily
+            .Where(item => item.DateUtc == dateUtc)
             .ExecuteDeleteAsync(cancellationToken);
-        await context.EventUsageDaily.AddRangeAsync(items, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
+        
+        await _context.EventUsageDaily.AddRangeAsync(items, cancellationToken);
+        
+        await _context.SaveChangesAsync(cancellationToken);
+       
         if (transaction != null)
         {
             await transaction.CommitAsync(cancellationToken);

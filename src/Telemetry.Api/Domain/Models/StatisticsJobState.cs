@@ -24,6 +24,7 @@ public sealed class StatisticsJobState
 
     /// <summary>Processing start time in UTC.</summary>
     public DateTime StartedUtc { get; init; }
+
     /// <summary>Processing completion time in UTC.</summary>
     public DateTime? CompletedUtc { get; init; }
 

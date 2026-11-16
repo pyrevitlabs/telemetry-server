@@ -17,7 +17,8 @@ public sealed class StatisticsAggregator
         DateTime nextDay = day.AddDays(1);
         Dictionary<CommandKey, CommandAccumulator> groups = new();
 
-        await foreach (ScriptRecord record in source.ReadScriptsAsync(day, nextDay, batchSize, cancellationToken).WithCancellation(cancellationToken))
+        await foreach (ScriptRecord record in source.ReadScriptsAsync(day, nextDay, batchSize, cancellationToken)
+                           .WithCancellation(cancellationToken))
         {
             DateTime executionUtc = record.ExecTimestamp.UtcDateTime;
             if (executionUtc < day || executionUtc >= nextDay)
@@ -54,7 +55,8 @@ public sealed class StatisticsAggregator
         DateTime nextDay = day.AddDays(1);
         Dictionary<EventKey, EventAccumulator> groups = new();
 
-        await foreach (EventRecord record in source.ReadEventsAsync(day, nextDay, batchSize, cancellationToken).WithCancellation(cancellationToken))
+        await foreach (EventRecord record in source.ReadEventsAsync(day, nextDay, batchSize, cancellationToken)
+                           .WithCancellation(cancellationToken))
         {
             DateTime eventUtc = record.Timestamp.UtcDateTime;
             if (eventUtc < day || eventUtc >= nextDay)
@@ -79,25 +81,58 @@ public sealed class StatisticsAggregator
         return groups.Values.Select(item => item.ToModel(day)).ToArray();
     }
 
-    private static DateTime StartOfUtcDay(DateTime dateUtc) =>
-        DateTime.SpecifyKind(dateUtc.Date, DateTimeKind.Utc);
+    private static DateTime StartOfUtcDay(DateTime dateUtc)
+    {
+        return DateTime.SpecifyKind(dateUtc.Date, DateTimeKind.Utc);
+    }
 
-    private static string Normalize(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? "unknown" : value.Trim();
+    private static string Normalize(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "unknown" : value.Trim();
+    }
 
-    private readonly record struct CommandKey(
-        string Username,
-        string ExtensionId,
-        string CommandId,
-        string RevitVersion);
+    private readonly record struct CommandKey
+    {
+        public CommandKey(string Username,
+            string ExtensionId,
+            string CommandId,
+            string RevitVersion)
+        {
+            this.Username = Username;
+            this.ExtensionId = ExtensionId;
+            this.CommandId = CommandId;
+            this.RevitVersion = RevitVersion;
+        }
 
-    private sealed class CommandAccumulator(CommandKey key, string commandName)
+        public string Username { get; init; }
+        public string ExtensionId { get; init; }
+        public string CommandId { get; init; }
+        public string RevitVersion { get; init; }
+
+        public void Deconstruct(out string Username, out string ExtensionId, out string CommandId, out string RevitVersion)
+        {
+            Username = this.Username;
+            ExtensionId = this.ExtensionId;
+            CommandId = this.CommandId;
+            RevitVersion = this.RevitVersion;
+        }
+    }
+
+    private sealed class CommandAccumulator
     {
         private long _success;
         private long _error;
         private long _cancel;
         private long _unknown;
         private DateTime _lastExecutionUtc;
+        private readonly CommandKey _key;
+        private readonly string _commandName;
+
+        public CommandAccumulator(CommandKey key, string commandName)
+        {
+            _key = key;
+            _commandName = commandName;
+        }
 
         public void Add(int resultCode, DateTime executionUtc)
         {
@@ -112,6 +147,7 @@ public sealed class StatisticsAggregator
                 case CommandResult.Cancel:
                     _cancel++;
                     break;
+                case CommandResult.Unknown:
                 default:
                     _unknown++;
                     break;
@@ -123,31 +159,59 @@ public sealed class StatisticsAggregator
             }
         }
 
-        public CommandUsageDaily ToModel(DateTime dateUtc) => new()
+        public CommandUsageDaily ToModel(DateTime dateUtc)
         {
-            Id = CreateId(dateUtc, key.Username, key.ExtensionId, key.CommandId, key.RevitVersion),
-            DateUtc = dateUtc,
-            Username = key.Username,
-            ExtensionId = key.ExtensionId,
-            CommandId = key.CommandId,
-            CommandName = commandName,
-            RevitVersion = key.RevitVersion,
-            ExecutionCount = _success + _error + _cancel + _unknown,
-            SuccessCount = _success,
-            ErrorCount = _error,
-            CancelCount = _cancel,
-            UnknownCount = _unknown,
-            LastExecutionUtc = _lastExecutionUtc
-        };
+            return new CommandUsageDaily
+            {
+                Id = CreateId(dateUtc, _key.Username, _key.ExtensionId, _key.CommandId, _key.RevitVersion),
+                DateUtc = dateUtc,
+                Username = _key.Username,
+                ExtensionId = _key.ExtensionId,
+                CommandId = _key.CommandId,
+                CommandName = _commandName,
+                RevitVersion = _key.RevitVersion,
+                ExecutionCount = _success + _error + _cancel + _unknown,
+                SuccessCount = _success,
+                ErrorCount = _error,
+                CancelCount = _cancel,
+                UnknownCount = _unknown,
+                LastExecutionUtc = _lastExecutionUtc
+            };
+        }
     }
 
-    private readonly record struct EventKey(string Username, string EventType, string RevitVersion);
+    private readonly record struct EventKey
+    {
+        public EventKey(string Username, string EventType, string RevitVersion)
+        {
+            this.Username = Username;
+            this.EventType = EventType;
+            this.RevitVersion = RevitVersion;
+        }
 
-    private sealed class EventAccumulator(EventKey key)
+        public string Username { get; init; }
+        public string EventType { get; init; }
+        public string RevitVersion { get; init; }
+
+        public void Deconstruct(out string Username, out string EventType, out string RevitVersion)
+        {
+            Username = this.Username;
+            EventType = this.EventType;
+            RevitVersion = this.RevitVersion;
+        }
+    }
+
+    private sealed class EventAccumulator
     {
         private long _count;
         private long _cancel;
         private DateTime _lastEventUtc;
+        private readonly EventKey _key;
+
+        public EventAccumulator(EventKey key)
+        {
+            _key = key;
+        }
 
         public void Add(bool cancelled, DateTime eventUtc)
         {
@@ -163,17 +227,20 @@ public sealed class StatisticsAggregator
             }
         }
 
-        public EventUsageDaily ToModel(DateTime dateUtc) => new()
+        public EventUsageDaily ToModel(DateTime dateUtc)
         {
-            Id = CreateId(dateUtc, key.Username, key.EventType, key.RevitVersion),
-            DateUtc = dateUtc,
-            Username = key.Username,
-            EventType = key.EventType,
-            RevitVersion = key.RevitVersion,
-            EventCount = _count,
-            CancelCount = _cancel,
-            LastEventUtc = _lastEventUtc
-        };
+            return new EventUsageDaily
+            {
+                Id = CreateId(dateUtc, _key.Username, _key.EventType, _key.RevitVersion),
+                DateUtc = dateUtc,
+                Username = _key.Username,
+                EventType = _key.EventType,
+                RevitVersion = _key.RevitVersion,
+                EventCount = _count,
+                CancelCount = _cancel,
+                LastEventUtc = _lastEventUtc
+            };
+        }
     }
 
     private static Guid CreateId(DateTime dateUtc, params string[] keyParts)
