@@ -16,6 +16,25 @@ internal sealed class MongoNativeStatisticsQueryService : IStatisticsQueryServic
         _commands = database.GetCollection<CommandUsageDaily>("command_usage_daily");
     }
 
+    public async Task<StatisticsOverviewDto> GetOverviewAsync(StatisticsQueryFilter filter, CancellationToken ct)
+    {
+        List<CommandUsageDaily> commands = await Commands(filter, ct);
+        List<EventUsageDaily> events = await Events(filter, ct);
+        return new StatisticsOverviewDto
+        {
+            TotalCommandExecutions = commands.Sum(item => item.ExecutionCount),
+            ActiveUsers = commands.Select(item => item.Username).Distinct().LongCount(),
+            ActiveExtensions = commands.Select(item => item.ExtensionId).Distinct().LongCount(),
+            UniqueCommands = commands.Select(item => item.CommandId).Distinct().LongCount(),
+            SuccessCount = commands.Sum(item => item.SuccessCount),
+            ErrorCount = commands.Sum(item => item.ErrorCount),
+            CancelCount = commands.Sum(item => item.CancelCount),
+            UnknownCount = commands.Sum(item => item.UnknownCount),
+            TotalEvents = events.Sum(item => item.EventCount),
+            ActiveEventUsers = events.Select(item => item.Username).Distinct().LongCount()
+        };
+    }
+
     public async Task<IReadOnlyCollection<StatisticsValueDto>> GetTopCommandsAsync(StatisticsQueryFilter filter,
         int limit, CancellationToken ct)
     {

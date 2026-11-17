@@ -18,6 +18,13 @@ public sealed class StatisticsController : ControllerBase
         _service = service;
     }
 
+    /// <summary>Returns exact period-wide KPI values.</summary>
+    [HttpGet("overview")]
+    public Task<StatisticsOverviewDto> Overview([FromQuery] StatisticsQueryFilter filter)
+    {
+        return _service.GetOverviewAsync(filter, HttpContext.RequestAborted);
+    }
+
     /// <summary>Returns the most-used commands.</summary>
     [HttpGet("commands/top")]
     public Task<IReadOnlyCollection<StatisticsValueDto>> TopCommands(

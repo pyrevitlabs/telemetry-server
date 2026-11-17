@@ -139,6 +139,13 @@ builder.Services.AddSingleton<IServiceInfo, ServiceInfo>();
 
 builder.Services.AddControllers();
 
+string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+if (allowedOrigins.Length > 0)
+{
+    builder.Services.AddCors(options => options.AddPolicy("Dashboard", policy =>
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+}
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -188,6 +195,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseRouting();
+if (allowedOrigins.Length > 0)
+{
+    app.UseCors("Dashboard");
+}
 app.UseHttpMetrics();
 
 app.MapControllers();

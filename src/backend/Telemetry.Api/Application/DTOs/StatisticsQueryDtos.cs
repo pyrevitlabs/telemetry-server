@@ -86,3 +86,28 @@ public sealed class EventStatisticsDto
     /// <summary>Number of distinct users for the event type.</summary>
     public long UniqueUsers { get; init; }
 }
+
+/// <summary>Period-wide command and event overview.</summary>
+public sealed class StatisticsOverviewDto
+{
+    /// <summary>Total command executions in the selected period.</summary>
+    public long TotalCommandExecutions { get; init; }
+    /// <summary>Distinct command users in the selected period.</summary>
+    public long ActiveUsers { get; init; }
+    /// <summary>Distinct extensions in the selected period.</summary>
+    public long ActiveExtensions { get; init; }
+    /// <summary>Distinct stable commands in the selected period.</summary>
+    public long UniqueCommands { get; init; }
+    /// <summary>Successful command executions.</summary>
+    public long SuccessCount { get; init; }
+    /// <summary>Failed command executions.</summary>
+    public long ErrorCount { get; init; }
+    /// <summary>Cancelled command executions.</summary>
+    public long CancelCount { get; init; }
+    /// <summary>Command executions with unknown results.</summary>
+    public long UnknownCount { get; init; }
+    /// <summary>Total Revit events in the selected period.</summary>
+    public long TotalEvents { get; init; }
+    /// <summary>Distinct event users in the selected period.</summary>
+    public long ActiveEventUsers { get; init; }
+}

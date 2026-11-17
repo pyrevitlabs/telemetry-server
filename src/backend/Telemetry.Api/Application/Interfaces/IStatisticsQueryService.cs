@@ -5,6 +5,8 @@ namespace Telemetry.Api.Application.Interfaces;
 /// <summary>Queries persisted aggregated statistics.</summary>
 public interface IStatisticsQueryService
 {
+    /// <summary>Returns exact period-wide KPI values.</summary>
+    Task<StatisticsOverviewDto> GetOverviewAsync(StatisticsQueryFilter filter, CancellationToken cancellationToken);
     /// <summary>Returns the most-used commands.</summary>
     Task<IReadOnlyCollection<StatisticsValueDto>> GetTopCommandsAsync(
         StatisticsQueryFilter filter,
