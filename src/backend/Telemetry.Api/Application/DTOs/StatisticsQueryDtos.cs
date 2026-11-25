@@ -19,6 +19,9 @@ public sealed class StatisticsQueryFilter
 
     /// <summary>Optional Revit version.</summary>
     public string? RevitVersion { get; init; }
+
+    /// <summary>Optional user name.</summary>
+    public string? Username { get; init; }
 }
 
 /// <summary>
@@ -85,6 +88,9 @@ public sealed class EventStatisticsDto
 
     /// <summary>Number of distinct users for the event type.</summary>
     public long UniqueUsers { get; init; }
+
+    /// <summary>Latest event timestamp in UTC for the event type.</summary>
+    public DateTime? LastActivityUtc { get; init; }
 }
 
 /// <summary>Period-wide command and event overview.</summary>
