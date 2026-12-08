@@ -21,9 +21,15 @@ internal sealed class EfStatisticsRepository : IStatisticsRepository
                 ? await _context.Database.BeginTransactionAsync(cancellationToken)
                 : null;
         
-        await _context.CommandUsageDaily
-            .Where(item => item.DateUtc == dateUtc)
-            .ExecuteDeleteAsync(cancellationToken);
+        IQueryable<CommandUsageDaily> existing = _context.CommandUsageDaily.Where(item => item.DateUtc == dateUtc);
+        if (transaction != null)
+        {
+            await existing.ExecuteDeleteAsync(cancellationToken);
+        }
+        else
+        {
+            _context.CommandUsageDaily.RemoveRange(await existing.ToListAsync(cancellationToken));
+        }
         
         await _context.CommandUsageDaily.AddRangeAsync(items, cancellationToken);
         

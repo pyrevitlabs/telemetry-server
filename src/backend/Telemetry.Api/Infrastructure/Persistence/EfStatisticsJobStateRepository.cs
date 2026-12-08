@@ -50,7 +50,7 @@ internal sealed class EfStatisticsJobStateRepository : IStatisticsJobStateReposi
         }
         else
         {
-            _context.StatisticsJobStates.Update(new StatisticsJobState
+            _context.Entry(existing).CurrentValues.SetValues(new StatisticsJobState
             {
                 Id = existing.Id,
                 StatisticsType = statisticsType,
@@ -76,7 +76,7 @@ internal sealed class EfStatisticsJobStateRepository : IStatisticsJobStateReposi
         DateTime completedUtc, CancellationToken cancellationToken)
     {
         StatisticsJobState state = await RequiredAsync(statisticsType, dateUtc, cancellationToken);
-        state = new StatisticsJobState
+        _context.Entry(state).CurrentValues.SetValues(new StatisticsJobState
         {
             Id = state.Id,
             StatisticsType = state.StatisticsType,
@@ -85,8 +85,7 @@ internal sealed class EfStatisticsJobStateRepository : IStatisticsJobStateReposi
             StartedUtc = state.StartedUtc,
             CompletedUtc = completedUtc,
             AlgorithmVersion = state.AlgorithmVersion
-        };
-        _context.StatisticsJobStates.Update(state);
+        });
         await _context.SaveChangesAsync(cancellationToken);
     }
 
@@ -94,7 +93,7 @@ internal sealed class EfStatisticsJobStateRepository : IStatisticsJobStateReposi
         string error, CancellationToken cancellationToken)
     {
         StatisticsJobState state = await RequiredAsync(statisticsType, dateUtc, cancellationToken);
-        _context.StatisticsJobStates.Update(new StatisticsJobState
+        _context.Entry(state).CurrentValues.SetValues(new StatisticsJobState
         {
             Id = state.Id,
             StatisticsType = state.StatisticsType,
