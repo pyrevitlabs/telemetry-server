@@ -21,6 +21,12 @@ internal sealed class MongoNativeDbContext : IApplicationDbContext
 
     static MongoNativeDbContext()
     {
+        EnsureBsonConfiguration();
+    }
+
+    /// <summary>Registers BSON class maps used by native MongoDB persistence.</summary>
+    public static void EnsureBsonConfiguration()
+    {
         OnModelCreating();
     }
 
@@ -114,6 +120,41 @@ internal sealed class MongoNativeDbContext : IApplicationDbContext
                 classMap.MapProperty(p => p.Configs)
                     .SetElementName(PropertyNames.EngineConfigs)
                     .SetSerializer(new DynamicDataBsonSerializer());
+            });
+        }
+
+        RegisterStatisticsClassMaps();
+    }
+
+    private static void RegisterStatisticsClassMaps()
+    {
+        if (!BsonClassMap.IsClassMapRegistered(typeof(CommandUsageDaily)))
+        {
+            BsonClassMap.RegisterClassMap<CommandUsageDaily>(classMap =>
+            {
+                classMap.AutoMap();
+                classMap.MapIdProperty(item => item.Id)
+                    .SetSerializer(new GuidSerializer(GuidRepresentation.Standard));
+            });
+        }
+
+        if (!BsonClassMap.IsClassMapRegistered(typeof(EventUsageDaily)))
+        {
+            BsonClassMap.RegisterClassMap<EventUsageDaily>(classMap =>
+            {
+                classMap.AutoMap();
+                classMap.MapIdProperty(item => item.Id)
+                    .SetSerializer(new GuidSerializer(GuidRepresentation.Standard));
+            });
+        }
+
+        if (!BsonClassMap.IsClassMapRegistered(typeof(StatisticsJobState)))
+        {
+            BsonClassMap.RegisterClassMap<StatisticsJobState>(classMap =>
+            {
+                classMap.AutoMap();
+                classMap.MapIdProperty(item => item.Id)
+                    .SetSerializer(new GuidSerializer(GuidRepresentation.Standard));
             });
         }
     }

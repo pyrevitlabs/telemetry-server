@@ -96,6 +96,7 @@ if (dbProviderValue?.Equals("mongodb_native") == true)
     }
 
     string mongoDbName = builder.Configuration.GetValue<string>("MongoDbDatabaseName") ?? "pyrevit-telemetry";
+    MongoNativeDbContext.EnsureBsonConfiguration();
     builder.Services.AddSingleton<IMongoClient>(new MongoClient(connectionString));
     builder.Services.AddSingleton<IMongoDatabase>(provider =>
         provider.GetRequiredService<IMongoClient>().GetDatabase(mongoDbName));
