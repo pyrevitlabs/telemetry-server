@@ -12,7 +12,7 @@ import { statisticsApi } from '@/services/statistics-api'
 
 export function PluginDetailPage() {
   const { id = '' } = useParams()
-  const { filter } = useStatisticsFilter()
+  const { filter, range } = useStatisticsFilter()
 
   const query = useQuery({
     queryKey: ['extension-detail', id, filter],
@@ -49,7 +49,7 @@ export function PluginDetailPage() {
         <KpiCard label="Success Rate" value={detail.successRate} hint={formatPercent(detail.successRate)} />
       </div>
 
-      <TrendChart title="Executions over time" data={detail.trend} />
+      <TrendChart range={range} title="Executions over time" data={detail.trend} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="shadow-none">

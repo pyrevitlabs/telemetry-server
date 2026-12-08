@@ -26,7 +26,7 @@ import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function EventsPage() {
-  const { filter } = useStatisticsFilter()
+  const { filter, range } = useStatisticsFilter()
   const [eventType, setEventType] = useState<string | null>(null)
 
   const events = useQuery({
@@ -76,7 +76,7 @@ export function EventsPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <TrendChart title="Events Over Time" data={trend.data} loading={trend.isLoading} />
+        <TrendChart range={range} title="Events Over Time" data={trend.data} loading={trend.isLoading} />
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>Events by Revit Version</CardTitle>

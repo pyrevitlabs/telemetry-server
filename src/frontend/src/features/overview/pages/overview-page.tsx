@@ -116,12 +116,14 @@ export function OverviewPage() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <TrendChart
+          range={range}
           title="Command Executions Over Time"
           description="Launches over time"
           data={trend.data}
           loading={trend.isLoading}
         />
         <TrendChart
+          range={range}
           title="Active Users Over Time"
           description="Distinct users per day"
           data={usersTrend.data}

@@ -12,7 +12,7 @@ import { statisticsApi } from '@/services/statistics-api'
 
 export function CommandDetailPage() {
   const { id = '' } = useParams()
-  const { filter } = useStatisticsFilter()
+  const { filter, range } = useStatisticsFilter()
 
   const query = useQuery({
     queryKey: ['command-detail', id, filter],
@@ -52,7 +52,7 @@ export function CommandDetailPage() {
         <KpiCard label="Other Results" value={detail.unknownCount} />
       </div>
 
-      <TrendChart title="Executions over time" data={detail.trend} />
+      <TrendChart range={range} title="Executions over time" data={detail.trend} />
 
       <Card className="shadow-none">
         <CardHeader>

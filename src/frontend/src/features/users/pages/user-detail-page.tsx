@@ -12,7 +12,7 @@ import { statisticsApi } from '@/services/statistics-api'
 
 export function UserDetailPage() {
   const { id = '' } = useParams()
-  const { filter } = useStatisticsFilter()
+  const { filter, range } = useStatisticsFilter()
 
   const query = useQuery({
     queryKey: ['user-detail', id, filter],
@@ -48,7 +48,7 @@ export function UserDetailPage() {
         <KpiCard label="Commands" value={detail.uniqueCommands} />
       </div>
 
-      <TrendChart title="Activity over time" data={detail.trend} />
+      <TrendChart range={range} title="Activity over time" data={detail.trend} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="shadow-none">

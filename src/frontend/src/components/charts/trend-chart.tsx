@@ -8,14 +8,17 @@ import {
   YAxis,
 } from 'recharts'
 
+import { trendDate, trendSeries } from '@/components/charts/trend-series'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState, LoadingBlock } from '@/components/common/state-panel'
 import type { StatisticsTrend } from '@/core/types/statistics'
+import type { DateRangeUtc } from '@/core/utils/date-range'
 import { formatDateUtc, formatNumber } from '@/core/utils/format'
 
 interface TrendChartProps {
   title: string
   description?: string
+  range: DateRangeUtc
   data?: StatisticsTrend[]
   loading?: boolean
   valueKey?: 'count' | 'uniqueUsers'
@@ -24,15 +27,12 @@ interface TrendChartProps {
 export function TrendChart({
   title,
   description,
+  range,
   data,
   loading,
   valueKey = 'count',
 }: TrendChartProps) {
-  const chartData =
-    data?.map((item) => ({
-      ...item,
-      label: item.dateUtc.slice(0, 10),
-    })) ?? []
+  const series = data && trendSeries(data, range)
 
   return (
     <Card className="shadow-none">
@@ -42,31 +42,35 @@ export function TrendChart({
       </CardHeader>
       <CardContent className="h-72">
         {loading ? <LoadingBlock rows={6} /> : null}
-        {!loading && chartData.length === 0 ? (
+        {!loading && !series ? (
           <EmptyState title="No trend data" description="Try another period or clear filters." />
         ) : null}
-        {!loading && chartData.length > 0 ? (
+        {!loading && series ? (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <LineChart data={series.points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
               <XAxis
-                dataKey="label"
+                dataKey="day"
+                type="number"
+                domain={[series.from, series.to]}
+                ticks={series.ticks}
+                interval="preserveStartEnd"
                 tickLine={false}
                 axisLine={false}
                 minTickGap={32}
-                tickFormatter={(label: string) => formatDateUtc(label).toUpperCase()}
+                tickFormatter={(day: number) => formatDateUtc(trendDate(day)).toUpperCase()}
               />
               <YAxis tickLine={false} axisLine={false} width={48} tickFormatter={(v) => formatNumber(Number(v))} />
               <Tooltip
                 formatter={(value) => [formatNumber(Number(value)), valueKey === 'count' ? 'Count' : 'Users']}
-                labelFormatter={(label) => formatDateUtc(String(label), 'dd MMM yyyy')}
+                labelFormatter={(label) => formatDateUtc(trendDate(Number(label)), 'dd MMM yyyy')}
               />
               <Line
                 type="linear"
                 dataKey={valueKey}
                 stroke="var(--color-primary)"
                 strokeWidth={3}
-                dot={false}
+                dot={series.points.length === 1}
                 activeDot={{ r: 4 }}
               />
             </LineChart>
