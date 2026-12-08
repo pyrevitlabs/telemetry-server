@@ -150,7 +150,9 @@ public class TelemetryController : ControllerBase
             {
                 Status = canConnect ? "pass" : "fail",
                 ServiceId = _serviceInfo.ServiceId,
-                Version = typeof(TelemetryController).Assembly.GetName().Version?.ToString() ?? "2.0.0.0",
+                Version = Environment.GetEnvironmentVariable("APP_VERSION") is {Length: > 0} appVersion
+                    ? appVersion
+                    : typeof(TelemetryController).Assembly.GetName().Version?.ToString() ?? "unknown",
                 Checks = checks
             };
 
