@@ -26,7 +26,7 @@ internal sealed class EfStatisticsQueryService : IStatisticsQueryService
             UniqueCommands = commands.Select(item => item.CommandId).Distinct().LongCount(),
             SuccessCount = commands.Sum(item => item.SuccessCount),
             ErrorCount = commands.Sum(item => item.ErrorCount),
-            CancelCount = commands.Sum(item => item.CancelCount),
+            SystemExitCount = commands.Sum(item => item.SystemExitCount),
             UnknownCount = commands.Sum(item => item.UnknownCount),
             TotalEvents = events.Sum(item => item.EventCount),
             ActiveEventUsers = events.Select(item => item.Username).Distinct().LongCount()
@@ -104,7 +104,7 @@ internal sealed class EfStatisticsQueryService : IStatisticsQueryService
             {
                 SuccessCount = group.Sum(item => item.SuccessCount),
                 ErrorCount = group.Sum(item => item.ErrorCount),
-                CancelCount = group.Sum(item => item.CancelCount),
+                SystemExitCount = group.Sum(item => item.SystemExitCount),
                 UnknownCount = group.Sum(item => item.UnknownCount)
             })
             .SingleOrDefaultAsync(cancellationToken) ?? new CommandResultStatisticsDto();

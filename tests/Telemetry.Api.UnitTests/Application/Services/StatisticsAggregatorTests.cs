@@ -17,7 +17,8 @@ public class StatisticsAggregatorTests
                 Script(day.AddHours(1), " user ", " ext ", " command ", "Name", "2026", 0),
                 Script(day.AddHours(2), "user", "ext", "command", "Renamed", "2026", 1),
                 Script(day.AddHours(3), "user", "ext", "command", "Name", "2026", 2),
-                Script(day.AddHours(4), "user", "ext", "command", "Name", "2026", 99),
+                Script(day.AddHours(4), "user", "ext", "command", "Name", "2026", 10),
+                Script(day.AddHours(5), "user", "ext", "command", "Name", "2026", 99),
                 Script(day.AddDays(1), "user", "ext", "command", "Name", "2026", 0)
             ]
         };
@@ -26,13 +27,13 @@ public class StatisticsAggregatorTests
             .AggregateCommandsAsync(day, 10, source, CancellationToken.None);
         CommandUsageDaily item = result.Single();
 
-        await Assert.That(item.ExecutionCount).IsEqualTo(4);
+        await Assert.That(item.ExecutionCount).IsEqualTo(5);
         await Assert.That(item.SuccessCount).IsEqualTo(1);
-        await Assert.That(item.ErrorCount).IsEqualTo(1);
-        await Assert.That(item.CancelCount).IsEqualTo(1);
+        await Assert.That(item.ErrorCount).IsEqualTo(2);
+        await Assert.That(item.SystemExitCount).IsEqualTo(1);
         await Assert.That(item.UnknownCount).IsEqualTo(1);
         await Assert.That(item.CommandName).IsEqualTo("Name");
-        await Assert.That(item.LastExecutionUtc).IsEqualTo(day.AddHours(4));
+        await Assert.That(item.LastExecutionUtc).IsEqualTo(day.AddHours(5));
     }
 
     [Test]

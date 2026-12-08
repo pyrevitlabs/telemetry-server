@@ -65,10 +65,10 @@ public sealed class CommandResultStatisticsDto
     /// <summary>Number of failed executions.</summary>
     public long ErrorCount { get; init; }
 
-    /// <summary>Number of cancelled executions.</summary>
-    public long CancelCount { get; init; }
+    /// <summary>Number of scripts that exited through SystemExit.</summary>
+    public long SystemExitCount { get; init; }
 
-    /// <summary>Number of executions with an unknown result code.</summary>
+    /// <summary>Number of executions with an unknown or deferred result.</summary>
     public long UnknownCount { get; init; }
 }
 
@@ -108,9 +108,9 @@ public sealed class StatisticsOverviewDto
     public long SuccessCount { get; init; }
     /// <summary>Failed command executions.</summary>
     public long ErrorCount { get; init; }
-    /// <summary>Cancelled command executions.</summary>
-    public long CancelCount { get; init; }
-    /// <summary>Command executions with unknown results.</summary>
+    /// <summary>Number of scripts that exited through SystemExit.</summary>
+    public long SystemExitCount { get; init; }
+    /// <summary>Command executions with unknown or deferred results.</summary>
     public long UnknownCount { get; init; }
     /// <summary>Total Revit events in the selected period.</summary>
     public long TotalEvents { get; init; }

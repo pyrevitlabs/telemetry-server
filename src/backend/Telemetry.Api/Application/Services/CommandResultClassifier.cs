@@ -9,10 +9,10 @@ public enum CommandResult
     /// <summary>The command failed.</summary>
     Error,
 
-    /// <summary>The command was cancelled.</summary>
-    Cancel,
+    /// <summary>The script exited through SystemExit.</summary>
+    SystemExit,
 
-    /// <summary>The source result code is not recognized.</summary>
+    /// <summary>The code is unrecognized or represents a deferred execution request.</summary>
     Unknown
 }
 
@@ -25,8 +25,9 @@ public static class CommandResultClassifier
         return resultCode switch
         {
             0 => CommandResult.Success,
-            1 => CommandResult.Error,
-            2 => CommandResult.Cancel,
+            1 => CommandResult.SystemExit,
+            >= 2 and <= 10 or >= 12 and <= 14 => CommandResult.Error,
+            11 => CommandResult.Unknown,
             _ => CommandResult.Unknown
         };
     }

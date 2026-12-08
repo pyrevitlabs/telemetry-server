@@ -28,7 +28,7 @@ internal sealed class MongoNativeStatisticsQueryService : IStatisticsQueryServic
             UniqueCommands = commands.Select(item => item.CommandId).Distinct().LongCount(),
             SuccessCount = commands.Sum(item => item.SuccessCount),
             ErrorCount = commands.Sum(item => item.ErrorCount),
-            CancelCount = commands.Sum(item => item.CancelCount),
+            SystemExitCount = commands.Sum(item => item.SystemExitCount),
             UnknownCount = commands.Sum(item => item.UnknownCount),
             TotalEvents = events.Sum(item => item.EventCount),
             ActiveEventUsers = events.Select(item => item.Username).Distinct().LongCount()
@@ -93,7 +93,7 @@ internal sealed class MongoNativeStatisticsQueryService : IStatisticsQueryServic
         {
             SuccessCount = items.Sum(item => item.SuccessCount),
             ErrorCount = items.Sum(item => item.ErrorCount),
-            CancelCount = items.Sum(item => item.CancelCount),
+            SystemExitCount = items.Sum(item => item.SystemExitCount),
             UnknownCount = items.Sum(item => item.UnknownCount)
         };
     }

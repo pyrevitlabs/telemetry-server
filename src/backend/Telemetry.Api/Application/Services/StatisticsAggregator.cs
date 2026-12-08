@@ -122,7 +122,7 @@ public sealed class StatisticsAggregator
     {
         private long _success;
         private long _error;
-        private long _cancel;
+        private long _systemExit;
         private long _unknown;
         private DateTime _lastExecutionUtc;
         private readonly CommandKey _key;
@@ -144,8 +144,8 @@ public sealed class StatisticsAggregator
                 case CommandResult.Error:
                     _error++;
                     break;
-                case CommandResult.Cancel:
-                    _cancel++;
+                case CommandResult.SystemExit:
+                    _systemExit++;
                     break;
                 case CommandResult.Unknown:
                 default:
@@ -170,10 +170,10 @@ public sealed class StatisticsAggregator
                 CommandId = _key.CommandId,
                 CommandName = _commandName,
                 RevitVersion = _key.RevitVersion,
-                ExecutionCount = _success + _error + _cancel + _unknown,
+                ExecutionCount = _success + _error + _systemExit + _unknown,
                 SuccessCount = _success,
                 ErrorCount = _error,
-                CancelCount = _cancel,
+                SystemExitCount = _systemExit,
                 UnknownCount = _unknown,
                 LastExecutionUtc = _lastExecutionUtc
             };

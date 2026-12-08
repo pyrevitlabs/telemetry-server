@@ -20,14 +20,14 @@ public class StatisticsModelTests
             ExecutionCount = 4,
             SuccessCount = 2,
             ErrorCount = 1,
-            CancelCount = 1,
+            SystemExitCount = 1,
             UnknownCount = 0,
             LastExecutionUtc = date.AddHours(10)
         };
 
         await Assert.That(model.DateUtc.Kind).IsEqualTo(DateTimeKind.Utc);
         await Assert.That(model.ExecutionCount).IsEqualTo(
-            model.SuccessCount + model.ErrorCount + model.CancelCount + model.UnknownCount);
+            model.SuccessCount + model.ErrorCount + model.SystemExitCount + model.UnknownCount);
         await Assert.That(model.CommandId).IsEqualTo("command.id");
     }
 

@@ -158,9 +158,8 @@ public class ScriptRecordDto
     public string? DocumentPath { get; init; }
 
     /// <summary>
-    ///     Script executed result code.
-    ///     <br /><a href="https://www.revitapidocs.com/2022/e6cebb3c-0c3f-7dc4-2063-e5df0a00b2f5.htm">ResultCode</a>
-    ///     enumeration.
+    ///     pyRevit script executor result code.
+    ///     <br /><a href="https://docs.pyrevitlabs.io/runtime/executor-result-codes/">Executor result codes</a>.
     /// </summary>
     [JsonPropertyName(PropertyNames.ResultCode)]
     public int ResultCode { get; init; }

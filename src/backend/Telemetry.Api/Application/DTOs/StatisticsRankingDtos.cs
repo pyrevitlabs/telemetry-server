@@ -112,10 +112,10 @@ public class CommandRankingDto
     /// <summary>Failed executions.</summary>
     public long ErrorCount { get; init; }
 
-    /// <summary>Cancelled executions.</summary>
-    public long CancelCount { get; init; }
+    /// <summary>Number of scripts that exited through SystemExit.</summary>
+    public long SystemExitCount { get; init; }
 
-    /// <summary>Executions with unknown result codes.</summary>
+    /// <summary>Executions with unknown or deferred results.</summary>
     public long UnknownCount { get; init; }
 
     /// <summary>Success percentage 0-100: success / (success + error). Zero when there are neither.</summary>
