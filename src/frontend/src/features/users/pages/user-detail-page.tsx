@@ -1,0 +1,83 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link, useParams } from 'react-router-dom'
+
+import { TrendChart } from '@/components/charts/trend-chart'
+import { KpiCard } from '@/components/common/kpi-card'
+import { ErrorState, LoadingBlock } from '@/components/common/state-panel'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { getErrorMessage } from '@/core/api/api-error'
+import { formatNumber } from '@/core/utils/format'
+import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
+import { statisticsApi } from '@/services/statistics-api'
+
+export function UserDetailPage() {
+  const { id = '' } = useParams()
+  const { filter } = useStatisticsFilter()
+
+  const query = useQuery({
+    queryKey: ['user-detail', id, filter],
+    queryFn: ({ signal }) => statisticsApi.userDetail(id, filter, signal),
+    enabled: Boolean(id),
+  })
+
+  if (query.isError) {
+    return <ErrorState message={getErrorMessage(query.error)} />
+  }
+
+  if (query.isLoading || !query.data) {
+    return <LoadingBlock rows={8} />
+  }
+
+  const detail = query.data
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-sm text-muted-foreground">
+          <Link to="/users" className="hover:underline">
+            Users
+          </Link>{' '}
+          / {detail.username}
+        </p>
+        <h2 className="mt-1 text-2xl font-semibold">{detail.username}</h2>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <KpiCard label="Executions" value={detail.executionCount} />
+        <KpiCard label="Extensions" value={detail.uniqueExtensions} />
+        <KpiCard label="Commands" value={detail.uniqueCommands} />
+      </div>
+
+      <TrendChart title="Activity over time" data={detail.trend} />
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Card className="shadow-none">
+          <CardHeader>
+            <CardTitle>Top extensions</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {detail.topExtensions.map((item) => (
+              <div key={item.key} className="flex justify-between text-sm">
+                <span>{item.key}</span>
+                <span className="text-muted-foreground">{formatNumber(item.count)}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+        <Card className="shadow-none">
+          <CardHeader>
+            <CardTitle>Top commands</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {detail.topCommands.map((item) => (
+              <div key={item.key} className="flex justify-between text-sm">
+                <span>{item.key}</span>
+                <span className="text-muted-foreground">{formatNumber(item.count)}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
