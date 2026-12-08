@@ -13,6 +13,20 @@ internal sealed class EfTelemetryStatisticsSource : ITelemetryStatisticsSource
         _context = context;
     }
 
+    public async Task<DateTime?> GetOldestTimestampUtcAsync(CancellationToken cancellationToken)
+    {
+        DateTimeOffset? script = await _context.ScriptRecords
+            .OrderBy(item => item.ExecTimestamp)
+            .Select(item => (DateTimeOffset?)item.ExecTimestamp)
+            .FirstOrDefaultAsync(cancellationToken);
+        DateTimeOffset? revitEvent = await _context.EventRecords
+            .OrderBy(item => item.Timestamp)
+            .Select(item => (DateTimeOffset?)item.Timestamp)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return new[] {script, revitEvent}.Min()?.UtcDateTime;
+    }
+
     public IAsyncEnumerable<ScriptRecord> ReadScriptsAsync(DateTime fromUtc, DateTime toUtc,
         int batchSize, CancellationToken cancellationToken)
     {

@@ -34,16 +34,29 @@ public sealed class StatisticsProcessor
     private const string AlgorithmVersion = "1";
 
     /// <summary>Processes command and event aggregates for one UTC day.</summary>
-    public async Task ProcessDayAsync(DateTime dateUtc, CancellationToken cancellationToken)
+    public async Task ProcessDayAsync(DateTime dateUtc, CancellationToken cancellationToken,
+        bool reprocessCompleted = true)
     {
         DateTime day = DateTime.SpecifyKind(dateUtc.Date, DateTimeKind.Utc);
-        await ProcessCommandsAsync(day, cancellationToken);
-        await ProcessEventsAsync(day, cancellationToken);
+        await ProcessCommandsAsync(day, reprocessCompleted, cancellationToken);
+        await ProcessEventsAsync(day, reprocessCompleted, cancellationToken);
     }
 
-    private async Task ProcessCommandsAsync(DateTime day, CancellationToken cancellationToken)
+    private async Task<bool> IsCompletedAsync(string type, DateTime day, CancellationToken cancellationToken)
+    {
+        StatisticsJobState? state = await _stateRepository.GetAsync(type, day, cancellationToken);
+        return state is {Status: "completed", AlgorithmVersion: AlgorithmVersion};
+    }
+
+    private async Task ProcessCommandsAsync(DateTime day, bool reprocessCompleted,
+        CancellationToken cancellationToken)
     {
         const string type = "command";
+        if (!reprocessCompleted && await IsCompletedAsync(type, day, cancellationToken))
+        {
+            return;
+        }
+
         if (!await _stateRepository.TryStartAsync(type, day, AlgorithmVersion, cancellationToken))
         {
             return;
@@ -64,9 +77,15 @@ public sealed class StatisticsProcessor
         }
     }
 
-    private async Task ProcessEventsAsync(DateTime day, CancellationToken cancellationToken)
+    private async Task ProcessEventsAsync(DateTime day, bool reprocessCompleted,
+        CancellationToken cancellationToken)
     {
         const string type = "event";
+        if (!reprocessCompleted && await IsCompletedAsync(type, day, cancellationToken))
+        {
+            return;
+        }
+
         if (!await _stateRepository.TryStartAsync(type, day, AlgorithmVersion, cancellationToken))
         {
             return;

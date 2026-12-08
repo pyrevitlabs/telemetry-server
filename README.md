@@ -92,10 +92,11 @@ UTC and is configured through the `Statistics` section:
   "Enabled": true,
   "ScheduleUtc": "02:00",
   "ReprocessDays": 3,
-  "InitialBackfillDays": 90,
   "BatchSize": 5000
 }
 ```
+
+On startup the worker fills missing daily aggregates from the earliest telemetry record.
 
 New endpoints are available under `/api/v2/statistics`: `commands/top`, `extensions/top`,
 `users/top`, `trend`, `commands/results`, and `events`. Supported filters include `fromUtc`,

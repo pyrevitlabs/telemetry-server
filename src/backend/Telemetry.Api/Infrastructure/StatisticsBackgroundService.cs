@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Telemetry.Api.Application.Interfaces;
 using Telemetry.Api.Application.Options;
 using Telemetry.Api.Application.Services;
 
@@ -30,11 +31,12 @@ internal sealed class StatisticsBackgroundService : BackgroundService
         try
         {
             DateTime today = DateTime.UtcNow.Date;
-            int days = Math.Max(_options.Value.InitialBackfillDays, _options.Value.ReprocessDays);
-            for (int offset = days; offset >= 1; offset--)
+            for (int offset = _options.Value.ReprocessDays; offset >= 1; offset--)
             {
                 await ProcessAsync(today.AddDays(-offset), stoppingToken);
             }
+
+            await BackfillHistoryAsync(today, stoppingToken);
 
             while (!stoppingToken.IsCancellationRequested)
             {
@@ -56,13 +58,42 @@ internal sealed class StatisticsBackgroundService : BackgroundService
         }
     }
 
-    private async Task ProcessAsync(DateTime day, CancellationToken cancellationToken)
+    private async Task BackfillHistoryAsync(DateTime today, CancellationToken cancellationToken)
+    {
+        DateTime? oldest;
+        try
+        {
+            await using AsyncServiceScope scope = _scopeFactory.CreateAsyncScope();
+            oldest = await scope.ServiceProvider.GetRequiredService<ITelemetryStatisticsSource>()
+                .GetOldestTimestampUtcAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Could not determine the start of telemetry history");
+            return;
+        }
+
+        if (oldest is not { } start)
+        {
+            return;
+        }
+
+        DateTime recentStart = today.AddDays(-Math.Max(0, _options.Value.ReprocessDays));
+        for (DateTime day = start.Date; day < recentStart; day = day.AddDays(1))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await ProcessAsync(day, cancellationToken, reprocessCompleted: false);
+        }
+    }
+
+    private async Task ProcessAsync(DateTime day, CancellationToken cancellationToken,
+        bool reprocessCompleted = true)
     {
         try
         {
             await using AsyncServiceScope scope = _scopeFactory.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<StatisticsProcessor>()
-                .ProcessDayAsync(day, cancellationToken);
+                .ProcessDayAsync(day, cancellationToken, reprocessCompleted);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

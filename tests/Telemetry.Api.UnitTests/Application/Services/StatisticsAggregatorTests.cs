@@ -101,6 +101,9 @@ public class StatisticsAggregatorTests
 
     private sealed class FakeSource : ITelemetryStatisticsSource
     {
+        public Task<DateTime?> GetOldestTimestampUtcAsync(CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public IReadOnlyCollection<ScriptRecord> Scripts { get; init; } = [];
         public IReadOnlyCollection<EventRecord> Events { get; init; } = [];
 

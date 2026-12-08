@@ -12,9 +12,6 @@ public sealed class StatisticsOptions
     /// <summary>Number of recent days reprocessed on each run.</summary>
     public int ReprocessDays { get; init; } = 3;
 
-    /// <summary>Number of historical days processed on startup.</summary>
-    public int InitialBackfillDays { get; init; } = 90;
-
     /// <summary>Maximum source records requested per batch.</summary>
     public int BatchSize { get; init; } = 5000;
 }
