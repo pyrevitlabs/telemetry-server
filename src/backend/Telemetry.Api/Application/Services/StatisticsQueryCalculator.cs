@@ -123,6 +123,22 @@ public static class StatisticsQueryCalculator
             .ToArray();
     }
 
+    /// <summary>Calculates the Revit version distribution of events.</summary>
+    public static IReadOnlyCollection<RevitVersionStatisticsDto> EventRevitVersions(IEnumerable<EventUsageDaily> events)
+    {
+        return events
+            .GroupBy(item => item.RevitVersion)
+            .Select(group => new RevitVersionStatisticsDto
+            {
+                RevitVersion = group.Key,
+                Count = group.Sum(item => item.EventCount),
+                UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()
+            })
+            .OrderByDescending(item => item.Count)
+            .ThenBy(item => item.RevitVersion, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
     /// <summary>Calculates distinct values for UI filters.</summary>
     public static StatisticsFilterOptionsDto FilterOptions(
         IEnumerable<CommandUsageDaily> commands,

@@ -143,6 +143,14 @@ public sealed class StatisticsController : ControllerBase
         return _service.GetEventTrendAsync(filter, HttpContext.RequestAborted);
     }
 
+    /// <summary>Returns Revit event totals grouped by Revit version.</summary>
+    [HttpGet("events/revit-versions")]
+    public Task<IReadOnlyCollection<RevitVersionStatisticsDto>> EventRevitVersions(
+        [FromQuery] StatisticsQueryFilter filter)
+    {
+        return _service.GetEventRevitVersionsAsync(filter, HttpContext.RequestAborted);
+    }
+
     /// <summary>Returns command execution totals grouped by Revit version.</summary>
     [HttpGet("revit-versions")]
     public Task<IReadOnlyCollection<RevitVersionStatisticsDto>> RevitVersions(

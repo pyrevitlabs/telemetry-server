@@ -110,6 +110,12 @@ internal sealed class EfStatisticsQueryService : IStatisticsQueryService
         return StatisticsQueryCalculator.EventTrend(await LoadEventsAsync(filter, cancellationToken));
     }
 
+    public async Task<IReadOnlyCollection<RevitVersionStatisticsDto>> GetEventRevitVersionsAsync(
+        StatisticsQueryFilter filter, CancellationToken cancellationToken)
+    {
+        return StatisticsQueryCalculator.EventRevitVersions(await LoadEventsAsync(filter, cancellationToken));
+    }
+
     public async Task<StatisticsFilterOptionsDto> GetFilterOptionsAsync(
         StatisticsQueryFilter filter, CancellationToken cancellationToken)
     {
@@ -209,6 +215,11 @@ internal sealed class EfStatisticsQueryService : IStatisticsQueryService
         {
             DateTime day = DateTime.SpecifyKind(to.Date, DateTimeKind.Utc);
             query = query.Where(item => item.DateUtc <= day);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.EventType))
+        {
+            query = query.Where(item => item.EventType == filter.EventType);
         }
 
         if (!string.IsNullOrWhiteSpace(filter.RevitVersion))

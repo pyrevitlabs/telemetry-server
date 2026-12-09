@@ -111,6 +111,12 @@ internal sealed class MongoNativeStatisticsQueryService : IStatisticsQueryServic
         return StatisticsQueryCalculator.EventTrend(await LoadEventsAsync(filter, ct));
     }
 
+    public async Task<IReadOnlyCollection<RevitVersionStatisticsDto>> GetEventRevitVersionsAsync(
+        StatisticsQueryFilter filter, CancellationToken ct)
+    {
+        return StatisticsQueryCalculator.EventRevitVersions(await LoadEventsAsync(filter, ct));
+    }
+
     public async Task<StatisticsFilterOptionsDto> GetFilterOptionsAsync(
         StatisticsQueryFilter filter, CancellationToken ct)
     {
@@ -208,6 +214,11 @@ internal sealed class MongoNativeStatisticsQueryService : IStatisticsQueryServic
         {
             DateTime day = DateTime.SpecifyKind(to.Date, DateTimeKind.Utc);
             query &= Builders<EventUsageDaily>.Filter.Lte(item => item.DateUtc, day);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.EventType))
+        {
+            query &= Builders<EventUsageDaily>.Filter.Eq(item => item.EventType, filter.EventType);
         }
 
         if (!string.IsNullOrWhiteSpace(filter.RevitVersion))

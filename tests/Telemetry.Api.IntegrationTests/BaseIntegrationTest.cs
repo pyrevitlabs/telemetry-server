@@ -214,12 +214,24 @@ public abstract class BaseIntegrationTest : WebApplicationFactory<Program>, IAsy
         await Assert.That(overview.ActiveUsers).IsEqualTo(1L);
         await Assert.That(overview.TotalEvents).IsEqualTo(1L);
 
+        string eventFilter = $"{filter}&eventType=app-startup";
         EventStatisticsDto[]? events =
-            await Client.GetFromJsonAsync<EventStatisticsDto[]>($"/api/v2/statistics/events?{filter}");
+            await Client.GetFromJsonAsync<EventStatisticsDto[]>($"/api/v2/statistics/events?{eventFilter}");
         EventStatisticsDto revitEvent = events!.Single();
         await Assert.That(revitEvent.EventType).IsEqualTo("app-startup");
         await Assert.That(revitEvent.CancelCount).IsEqualTo(1L);
         await Assert.That(revitEvent.LastActivityUtc).IsEqualTo(lastExecution.UtcDateTime);
+
+        RevitVersionStatisticsDto[]? versions = await Client.GetFromJsonAsync<RevitVersionStatisticsDto[]>(
+            $"/api/v2/statistics/events/revit-versions?{eventFilter}");
+        RevitVersionStatisticsDto version = versions!.Single();
+        await Assert.That(version.RevitVersion).IsEqualTo("2024");
+        await Assert.That(version.Count).IsEqualTo(1L);
+
+        StatisticsOverviewDto? filteredOverview = await Client.GetFromJsonAsync<StatisticsOverviewDto>(
+            $"/api/v2/statistics/overview?{filter}&eventType=missing");
+        await Assert.That(filteredOverview!.TotalEvents).IsEqualTo(0L);
+        await Assert.That(filteredOverview.TotalCommandExecutions).IsEqualTo(2L);
     }
 
     [Test]

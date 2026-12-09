@@ -87,6 +87,11 @@ public interface IStatisticsQueryService
         StatisticsQueryFilter filter,
         CancellationToken cancellationToken);
 
+    /// <summary>Returns Revit event totals grouped by Revit version.</summary>
+    Task<IReadOnlyCollection<RevitVersionStatisticsDto>> GetEventRevitVersionsAsync(
+        StatisticsQueryFilter filter,
+        CancellationToken cancellationToken);
+
     /// <summary>Returns distinct values available for UI filters.</summary>
     Task<StatisticsFilterOptionsDto> GetFilterOptionsAsync(
         StatisticsQueryFilter filter,

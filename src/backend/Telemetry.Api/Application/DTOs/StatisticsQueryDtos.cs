@@ -19,6 +19,9 @@ public sealed class StatisticsQueryFilter
     /// <summary>Optional command identifier.</summary>
     public string? CommandId { get; init; }
 
+    /// <summary>Optional Revit event type.</summary>
+    public string? EventType { get; init; }
+
     /// <summary>Optional Revit version.</summary>
     public string? RevitVersion { get; init; }
 
