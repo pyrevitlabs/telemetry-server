@@ -3,6 +3,7 @@ export interface StatisticsQueryFilter {
   toUtc?: string
   extensionId?: string
   commandId?: string
+  eventType?: string
   revitVersion?: string
   username?: string
 }

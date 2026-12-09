@@ -34,6 +34,7 @@ export function Header() {
   const revitVersion = useFiltersStore((state) => state.revitVersion)
   const extensionId = useFiltersStore((state) => state.extensionId)
   const commandId = useFiltersStore((state) => state.commandId)
+  const eventType = useFiltersStore((state) => state.eventType)
   const username = useFiltersStore((state) => state.username)
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme)
   const setTheme = useThemeStore((state) => state.setTheme)
@@ -57,6 +58,7 @@ export function Header() {
     }
   }, [
     commandId,
+    eventType,
     extensionId,
     fromUtc,
     preset,

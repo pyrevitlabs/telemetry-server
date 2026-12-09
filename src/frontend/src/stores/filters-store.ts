@@ -8,12 +8,14 @@ export interface FiltersState {
   revitVersion: string | null
   extensionId: string | null
   commandId: string | null
+  eventType: string | null
   username: string | null
   setPreset: (preset: Exclude<PeriodPreset, 'custom'>) => void
   setCustomRange: (range: DateRangeUtc) => void
   setRevitVersion: (value: string | null) => void
   setExtensionId: (value: string | null) => void
   setCommandId: (value: string | null) => void
+  setEventType: (value: string | null) => void
   setUsername: (value: string | null) => void
   hydrateFromSearchParams: (params: URLSearchParams) => void
   toSearchParams: () => URLSearchParams
@@ -23,6 +25,7 @@ export interface FiltersState {
     revitVersion?: string
     extensionId?: string
     commandId?: string
+    eventType?: string
     username?: string
   }
 }
@@ -35,6 +38,7 @@ export const useFiltersStore = create<FiltersState>((set, get) => ({
   revitVersion: null,
   extensionId: null,
   commandId: null,
+  eventType: null,
   username: null,
 
   setPreset: (preset) => set({ preset, range: presetRange(preset) }),
@@ -46,6 +50,7 @@ export const useFiltersStore = create<FiltersState>((set, get) => ({
   setRevitVersion: (revitVersion) => set({ revitVersion }),
   setExtensionId: (extensionId) => set({ extensionId }),
   setCommandId: (commandId) => set({ commandId }),
+  setEventType: (eventType) => set({ eventType }),
   setUsername: (username) => set({ username }),
 
   hydrateFromSearchParams: (params) => {
@@ -55,6 +60,7 @@ export const useFiltersStore = create<FiltersState>((set, get) => ({
       revitVersion: params.get('revit') || null,
       extensionId: params.get('extension') || null,
       commandId: params.get('command') || null,
+      eventType: params.get('eventType') || null,
       username: params.get('user') || null,
     }
 
@@ -82,6 +88,7 @@ export const useFiltersStore = create<FiltersState>((set, get) => ({
     if (state.revitVersion) params.set('revit', state.revitVersion)
     if (state.extensionId) params.set('extension', state.extensionId)
     if (state.commandId) params.set('command', state.commandId)
+    if (state.eventType) params.set('eventType', state.eventType)
     if (state.username) params.set('user', state.username)
     return params
   },
@@ -94,6 +101,7 @@ export const useFiltersStore = create<FiltersState>((set, get) => ({
       ...(state.revitVersion ? { revitVersion: state.revitVersion } : {}),
       ...(state.extensionId ? { extensionId: state.extensionId } : {}),
       ...(state.commandId ? { commandId: state.commandId } : {}),
+      ...(state.eventType ? { eventType: state.eventType } : {}),
       ...(state.username ? { username: state.username } : {}),
     }
   },

@@ -30,6 +30,7 @@ function buildParams(
   if (filter.toUtc) params.toUtc = filter.toUtc
   if (filter.extensionId) params.extensionId = filter.extensionId
   if (filter.commandId) params.commandId = filter.commandId
+  if (filter.eventType) params.eventType = filter.eventType
   if (filter.revitVersion) params.revitVersion = filter.revitVersion
   if (filter.username) params.username = filter.username
   if (paging?.page) params.page = paging.page
@@ -99,6 +100,9 @@ export const statisticsApi = {
 
   eventTrend: (filter: StatisticsQueryFilter, signal?: AbortSignal) =>
     get<StatisticsTrend[]>('/events/trend', filter, undefined, signal),
+
+  eventRevitVersions: (filter: StatisticsQueryFilter, signal?: AbortSignal) =>
+    get<RevitVersionStatistics[]>('/events/revit-versions', filter, undefined, signal),
 
   revitVersions: (filter: StatisticsQueryFilter, signal?: AbortSignal) =>
     get<RevitVersionStatistics[]>('/revit-versions', filter, undefined, signal),

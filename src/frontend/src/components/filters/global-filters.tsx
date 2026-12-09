@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMatch } from 'react-router-dom'
 
 import { CustomPeriodPicker } from '@/components/filters/custom-period-picker'
 import { Button } from '@/components/ui/button'
@@ -16,14 +17,17 @@ import { useFiltersStore } from '@/stores/filters-store'
 const presets: Exclude<PeriodPreset, 'custom'>[] = ['7d', '30d', '90d']
 
 export function GlobalFilters() {
+  const isEventsPage = Boolean(useMatch('/events'))
   const preset = useFiltersStore((state) => state.preset)
   const range = useFiltersStore((state) => state.range)
   const setPreset = useFiltersStore((state) => state.setPreset)
   const setCustomRange = useFiltersStore((state) => state.setCustomRange)
   const revitVersion = useFiltersStore((state) => state.revitVersion)
   const extensionId = useFiltersStore((state) => state.extensionId)
+  const eventType = useFiltersStore((state) => state.eventType)
   const setRevitVersion = useFiltersStore((state) => state.setRevitVersion)
   const setExtensionId = useFiltersStore((state) => state.setExtensionId)
+  const setEventType = useFiltersStore((state) => state.setEventType)
   const { fromUtc, toUtc } = range
 
   const optionsQuery = useQuery({
@@ -66,22 +70,41 @@ export function GlobalFilters() {
           </SelectContent>
         </Select>
 
-        <Select
-          value={extensionId ?? 'all'}
-          onValueChange={(value) => setExtensionId(!value || value === 'all' ? null : value)}
-        >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Extension" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All extensions</SelectItem>
-            {(optionsQuery.data?.extensionIds ?? []).map((id) => (
-              <SelectItem key={id} value={id}>
-                {id}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {isEventsPage ? (
+          <Select
+            value={eventType ? `event:${eventType}` : 'all'}
+            onValueChange={(value) => setEventType(value.startsWith('event:') ? value.slice('event:'.length) : null)}
+          >
+            <SelectTrigger aria-label="Event type" className="w-[180px]">
+              <SelectValue>{eventType ?? 'All event types'}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All event types</SelectItem>
+              {(optionsQuery.data?.eventTypes ?? []).map((type) => (
+                <SelectItem key={type} value={`event:${type}`}>
+                  {type}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <Select
+            value={extensionId ?? 'all'}
+            onValueChange={(value) => setExtensionId(!value || value === 'all' ? null : value)}
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Extension" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All extensions</SelectItem>
+              {(optionsQuery.data?.extensionIds ?? []).map((id) => (
+                <SelectItem key={id} value={id}>
+                  {id}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
     </div>
   )

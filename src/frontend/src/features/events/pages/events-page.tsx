@@ -1,16 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
 
 import { TrendChart } from '@/components/charts/trend-chart'
 import { KpiCard } from '@/components/common/kpi-card'
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/common/state-panel'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import {
   Table,
   TableBody,
@@ -26,8 +18,7 @@ import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function EventsPage() {
-  const { filter, range } = useStatisticsFilter()
-  const [eventType, setEventType] = useState<string | null>(null)
+  const { filter, range } = useStatisticsFilter('events')
 
   const events = useQuery({
     queryKey: ['events', filter],
@@ -41,7 +32,7 @@ export function EventsPage() {
 
   const revitVersions = useQuery({
     queryKey: ['revit-versions-events', filter],
-    queryFn: ({ signal }) => statisticsApi.revitVersions(filter, signal),
+    queryFn: ({ signal }) => statisticsApi.eventRevitVersions(filter, signal),
   })
 
   const overview = useQuery({
@@ -49,10 +40,7 @@ export function EventsPage() {
     queryFn: ({ signal }) => statisticsApi.overview(filter, signal),
   })
 
-  const rows = useMemo(() => {
-    const items = events.data ?? []
-    return eventType ? items.filter((item) => item.eventType === eventType) : items
-  }, [eventType, events.data])
+  const rows = events.data ?? []
 
   if (events.isError) {
     return <ErrorState message={getErrorMessage(events.error)} />
@@ -70,7 +58,7 @@ export function EventsPage() {
         <KpiCard label="Event Types" value={events.data?.length} loading={events.isLoading} />
         <KpiCard
           label="Cancelled Events"
-          value={(events.data ?? []).reduce((sum, item) => sum + item.cancelCount, 0)}
+          value={rows.reduce((sum, item) => sum + item.cancelCount, 0)}
           loading={events.isLoading}
         />
       </div>
@@ -91,25 +79,6 @@ export function EventsPage() {
             ))}
           </CardContent>
         </Card>
-      </div>
-
-      <div className="flex justify-end">
-        <Select
-          value={eventType ?? 'all'}
-          onValueChange={(value) => setEventType(!value || value === 'all' ? null : value)}
-        >
-          <SelectTrigger className="w-[220px]">
-            <SelectValue placeholder="Event type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All event types</SelectItem>
-            {(events.data ?? []).map((item) => (
-              <SelectItem key={item.eventType} value={item.eventType}>
-                {item.eventType}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
 
       {events.isLoading ? <LoadingBlock /> : null}
