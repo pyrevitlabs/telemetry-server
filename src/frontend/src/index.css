@@ -52,6 +52,7 @@
 
 /* pyRevit brand: gold accent #F5C518 on charcoal navy surfaces */
 :root {
+  color-scheme: light;
   --background: oklch(0.985 0.005 95);
   --foreground: oklch(0.22 0.02 265);
   --card: oklch(1 0 0);
@@ -89,6 +90,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.2 0.02 270);
   --foreground: oklch(0.97 0.01 95);
   --card: oklch(0.25 0.02 270);
