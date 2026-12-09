@@ -70,9 +70,9 @@ export function UserDetailPage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {detail.topCommands.map((item) => (
-              <div key={item.key} className="flex justify-between text-sm">
-                <span>{item.key}</span>
-                <span className="text-muted-foreground">{formatNumber(item.count)}</span>
+              <div key={item.key} className="flex justify-between gap-3 text-sm">
+                <span className="min-w-0 wrap-anywhere">{item.displayName?.trim() || item.key}</span>
+                <span className="shrink-0 text-muted-foreground">{formatNumber(item.count)}</span>
               </div>
             ))}
           </CardContent>

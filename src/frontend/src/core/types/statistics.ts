@@ -37,6 +37,7 @@ export interface StatisticsOverview {
 
 export interface StatisticsValue {
   key: string
+  displayName?: string
   count: number
   uniqueUsers: number
 }

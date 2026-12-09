@@ -314,7 +314,8 @@ public static class StatisticsQueryCalculator
             UniqueCommands = ranking.UniqueCommands,
             LastActivityUtc = ranking.LastActivityUtc,
             TopExtensions = TopValues(rows, item => item.ExtensionId),
-            TopCommands = TopValues(rows, item => item.CommandId),
+            TopCommands = TopValues(rows, item => item.CommandId,
+                group => group.MaxBy(item => item.LastExecutionUtc)?.CommandName),
             RevitVersions = RevitVersions(rows),
             Trend = CommandTrend(rows)
         };
@@ -372,13 +373,15 @@ public static class StatisticsQueryCalculator
 
     private static IReadOnlyCollection<StatisticsValueDto> TopValues(
         IEnumerable<CommandUsageDaily> rows,
-        Func<CommandUsageDaily, string> key)
+        Func<CommandUsageDaily, string> key,
+        Func<IGrouping<string, CommandUsageDaily>, string?>? displayName = null)
     {
         return rows
             .GroupBy(key)
             .Select(group => new StatisticsValueDto
             {
                 Key = group.Key,
+                DisplayName = displayName?.Invoke(group),
                 Count = group.Sum(item => item.ExecutionCount),
                 UniqueUsers = group.Select(item => item.Username).Distinct().LongCount()
             })

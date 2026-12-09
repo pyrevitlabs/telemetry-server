@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Telemetry.Api.Application.DTOs;
 
 /// <summary>
@@ -31,6 +33,10 @@ public sealed class StatisticsValueDto
 {
     /// <summary>Value represented by the row.</summary>
     public required string Key { get; init; }
+
+    /// <summary>Display name for values that have a label distinct from their key.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DisplayName { get; init; }
 
     /// <summary>Total count for the value.</summary>
     public long Count { get; init; }
