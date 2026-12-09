@@ -1,16 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { TrendChart } from '@/components/charts/trend-chart'
 import { KpiCard } from '@/components/common/kpi-card'
 import { ErrorState, LoadingBlock } from '@/components/common/state-panel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getErrorMessage } from '@/core/api/api-error'
-import { formatNumber } from '@/core/utils/format'
+import { getFormatters } from '@/core/utils/format'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function UserDetailPage() {
+  const { t, i18n } = useTranslation()
+  const { formatNumber } = getFormatters(i18n.resolvedLanguage)
   const { id = '' } = useParams()
   const { filter, range } = useStatisticsFilter()
 
@@ -35,7 +38,7 @@ export function UserDetailPage() {
       <div>
         <p className="text-sm text-muted-foreground">
           <Link to="/users" className="hover:underline">
-            Users
+            {t('nav.users')}
           </Link>{' '}
           / {detail.username}
         </p>
@@ -43,17 +46,17 @@ export function UserDetailPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <KpiCard label="Executions" value={detail.executionCount} />
-        <KpiCard label="Extensions" value={detail.uniqueExtensions} />
-        <KpiCard label="Commands" value={detail.uniqueCommands} />
+        <KpiCard label={t('metrics.executions')} value={detail.executionCount} />
+        <KpiCard label={t('metrics.extensions')} value={detail.uniqueExtensions} />
+        <KpiCard label={t('nav.commands')} value={detail.uniqueCommands} />
       </div>
 
-      <TrendChart range={range} title="Activity over time" data={detail.trend} />
+      <TrendChart range={range} title={t('users.activityOverTime')} data={detail.trend} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="shadow-none">
           <CardHeader>
-            <CardTitle>Top extensions</CardTitle>
+            <CardTitle>{t('metrics.topExtensions')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {detail.topExtensions.map((item) => (
@@ -66,7 +69,7 @@ export function UserDetailPage() {
         </Card>
         <Card className="shadow-none">
           <CardHeader>
-            <CardTitle>Top commands</CardTitle>
+            <CardTitle>{t('metrics.topCommands')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {detail.topCommands.map((item) => (

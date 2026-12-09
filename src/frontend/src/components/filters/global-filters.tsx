@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMatch } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { CustomPeriodPicker } from '@/components/filters/custom-period-picker'
 import { Button } from '@/components/ui/button'
@@ -10,13 +11,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { periodLabel, type PeriodPreset } from '@/core/utils/date-range'
+import { presetDays, type PeriodPreset } from '@/core/utils/date-range'
 import { statisticsApi } from '@/services/statistics-api'
 import { useFiltersStore } from '@/stores/filters-store'
 
 const presets: Exclude<PeriodPreset, 'custom'>[] = ['7d', '30d', '90d']
 
 export function GlobalFilters() {
+  const { t } = useTranslation()
   const isEventsPage = Boolean(useMatch('/events'))
   const preset = useFiltersStore((state) => state.preset)
   const range = useFiltersStore((state) => state.range)
@@ -46,7 +48,7 @@ export function GlobalFilters() {
             aria-pressed={preset === item}
             onClick={() => setPreset(item)}
           >
-            {periodLabel(item, range)}
+            {t('filters.lastDays', { count: presetDays[item] })}
           </Button>
         ))}
         <CustomPeriodPicker range={range} selected={preset === 'custom'} onApply={setCustomRange} />
@@ -57,11 +59,11 @@ export function GlobalFilters() {
           value={revitVersion ?? 'all'}
           onValueChange={(value) => setRevitVersion(!value || value === 'all' ? null : value)}
         >
-          <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="Revit version" />
+          <SelectTrigger aria-label={t('filters.revitVersion')} className="w-[180px]">
+            <SelectValue placeholder={t('filters.revitVersion')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Revit versions</SelectItem>
+            <SelectItem value="all">{t('filters.allRevitVersions')}</SelectItem>
             {(optionsQuery.data?.revitVersions ?? []).map((version) => (
               <SelectItem key={version} value={version}>
                 {version}
@@ -75,11 +77,11 @@ export function GlobalFilters() {
             value={eventType ? `event:${eventType}` : 'all'}
             onValueChange={(value) => setEventType(value.startsWith('event:') ? value.slice('event:'.length) : null)}
           >
-            <SelectTrigger aria-label="Event type" className="w-[180px]">
-              <SelectValue>{eventType ?? 'All event types'}</SelectValue>
+            <SelectTrigger aria-label={t('metrics.eventType')} className="w-[180px]">
+              <SelectValue>{eventType ?? t('filters.allEventTypes')}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All event types</SelectItem>
+              <SelectItem value="all">{t('filters.allEventTypes')}</SelectItem>
               {(optionsQuery.data?.eventTypes ?? []).map((type) => (
                 <SelectItem key={type} value={`event:${type}`}>
                   {type}
@@ -92,11 +94,11 @@ export function GlobalFilters() {
             value={extensionId ?? 'all'}
             onValueChange={(value) => setExtensionId(!value || value === 'all' ? null : value)}
           >
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Extension" />
+            <SelectTrigger aria-label={t('metrics.extension')} className="w-[180px]">
+              <SelectValue placeholder={t('metrics.extension')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All extensions</SelectItem>
+              <SelectItem value="all">{t('filters.allExtensions')}</SelectItem>
               {(optionsQuery.data?.extensionIds ?? []).map((id) => (
                 <SelectItem key={id} value={id}>
                   {id}

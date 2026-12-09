@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -25,11 +26,12 @@ export function EmptyState({ title, description }: { title: string; description?
 }
 
 export function ErrorState({ message, action }: { message: string; action?: ReactNode }) {
+  const { t } = useTranslation()
   return (
     <Card className="border-destructive/40 shadow-none">
       <CardContent className="flex flex-col items-start gap-3 py-6 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="font-medium text-destructive">Failed to load data</p>
+          <p className="font-medium text-destructive">{t('errors.title')}</p>
           <p className="text-sm text-muted-foreground">{message}</p>
         </div>
         {action}

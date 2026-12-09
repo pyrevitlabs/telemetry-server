@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import { TrendChart } from '@/components/charts/trend-chart'
 import { KpiCard } from '@/components/common/kpi-card'
@@ -13,11 +14,13 @@ import {
 } from '@/components/ui/table'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getErrorMessage } from '@/core/api/api-error'
-import { formatDateTimeUtc, formatNumber } from '@/core/utils/format'
+import { getFormatters } from '@/core/utils/format'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function EventsPage() {
+  const { t, i18n } = useTranslation()
+  const { formatDateTime, formatNumber } = getFormatters(i18n.resolvedLanguage)
   const { filter, range } = useStatisticsFilter('events')
 
   const events = useQuery({
@@ -49,25 +52,25 @@ export function EventsPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Total Events" value={overview.data?.totalEvents} loading={overview.isLoading} />
+        <KpiCard label={t('events.totalEvents')} value={overview.data?.totalEvents} loading={overview.isLoading} />
         <KpiCard
-          label="Active Users"
+          label={t('metrics.activeUsers')}
           value={overview.data?.activeEventUsers}
           loading={overview.isLoading}
         />
-        <KpiCard label="Event Types" value={events.data?.length} loading={events.isLoading} />
+        <KpiCard label={t('events.eventTypes')} value={events.data?.length} loading={events.isLoading} />
         <KpiCard
-          label="Cancelled Events"
+          label={t('events.cancelledEvents')}
           value={rows.reduce((sum, item) => sum + item.cancelCount, 0)}
           loading={events.isLoading}
         />
       </div>
 
       <div className="flex flex-col gap-4">
-        <TrendChart range={range} title="Events Over Time" data={trend.data} loading={trend.isLoading} />
+        <TrendChart range={range} title={t('events.overTime')} data={trend.data} loading={trend.isLoading} />
         <Card className="shadow-none">
           <CardHeader>
-            <CardTitle>Events by Revit Version</CardTitle>
+            <CardTitle>{t('events.byRevitVersion')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {revitVersions.isLoading ? <LoadingBlock /> : null}
@@ -82,18 +85,18 @@ export function EventsPage() {
       </div>
 
       {events.isLoading ? <LoadingBlock /> : null}
-      {!events.isLoading && rows.length === 0 ? <EmptyState title="No events found" /> : null}
+      {!events.isLoading && rows.length === 0 ? <EmptyState title={t('events.empty')} /> : null}
 
       {rows.length > 0 ? (
         <div className="overflow-x-auto rounded-xl border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Event Type</TableHead>
-                <TableHead>Count</TableHead>
-                <TableHead>Unique Users</TableHead>
-                <TableHead>Cancelled Count</TableHead>
-                <TableHead>Last Activity</TableHead>
+                <TableHead>{t('metrics.eventType')}</TableHead>
+                <TableHead>{t('metrics.count')}</TableHead>
+                <TableHead>{t('metrics.uniqueUsers')}</TableHead>
+                <TableHead>{t('metrics.cancelledCount')}</TableHead>
+                <TableHead>{t('metrics.lastActivity')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -103,7 +106,7 @@ export function EventsPage() {
                   <TableCell>{formatNumber(item.eventCount)}</TableCell>
                   <TableCell>{formatNumber(item.uniqueUsers)}</TableCell>
                   <TableCell>{formatNumber(item.cancelCount)}</TableCell>
-                  <TableCell>{formatDateTimeUtc(item.lastActivityUtc)}</TableCell>
+                  <TableCell>{formatDateTime(item.lastActivityUtc)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

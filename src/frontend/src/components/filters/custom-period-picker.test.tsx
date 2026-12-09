@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { expect, test, vi } from 'vitest'
 
 import { CustomPeriodPicker } from '@/components/filters/custom-period-picker'
+import i18n from '@/i18n'
 
 function button(label: string): HTMLButtonElement {
   const match = [...document.querySelectorAll('button')].find((item) => item.textContent === label)
@@ -23,6 +24,7 @@ function changeDate(label: string, value: string) {
 }
 
 test('applies a historical range only after both dates are valid', async () => {
+  await i18n.changeLanguage('en')
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const onApply = vi.fn()
   const container = document.body.appendChild(document.createElement('div'))

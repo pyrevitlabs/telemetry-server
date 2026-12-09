@@ -1,3 +1,5 @@
+import i18n from '@/i18n'
+
 export type ApiErrorCode = 401 | 403 | 404 | 429 | 500 | 'network' | 'unknown'
 
 export class ApiError extends Error {
@@ -24,12 +26,19 @@ export function mapHttpStatus(status: number): ApiErrorCode {
   return 'unknown'
 }
 
+const errorKeys = {
+  401: 'errors.unauthorized',
+  403: 'errors.forbidden',
+  404: 'errors.notFound',
+  429: 'errors.tooManyRequests',
+  500: 'errors.server',
+  network: 'errors.network',
+} as const
+
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
-    return error.message
+    if (error.code !== 'unknown') return i18n.t(errorKeys[error.code])
+    if (error.status !== undefined) return i18n.t('errors.requestFailed', { status: error.status })
   }
-  if (error instanceof Error) {
-    return error.message
-  }
-  return 'Unexpected error'
+  return i18n.t('errors.unexpected')
 }

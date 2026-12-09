@@ -1,5 +1,6 @@
 import { skipToken, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { TrendChart } from '@/components/charts/trend-chart'
 import { KpiCard } from '@/components/common/kpi-card'
@@ -7,12 +8,14 @@ import { ErrorState, LoadingBlock } from '@/components/common/state-panel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { getErrorMessage } from '@/core/api/api-error'
-import { calculateChangePercent, formatNumber, successRate } from '@/core/utils/format'
+import { calculateChangePercent, getFormatters, successRate } from '@/core/utils/format'
 import { previousRange } from '@/core/utils/date-range'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function OverviewPage() {
+  const { t, i18n } = useTranslation()
+  const { formatNumber, formatPercent } = getFormatters(i18n.resolvedLanguage)
   const { filter, range } = useStatisticsFilter()
   const previous = previousRange(range)
   const previousFilter = previous && { ...filter, ...previous }
@@ -48,7 +51,7 @@ export function OverviewPage() {
         message={getErrorMessage(current.error)}
         action={
           <Button variant="outline" onClick={() => void current.refetch()}>
-            Retry
+            {t('common.retry')}
           </Button>
         }
       />
@@ -63,7 +66,7 @@ export function OverviewPage() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <KpiCard
-          label="Total Command Executions"
+          label={t('overview.totalCommandExecutions')}
           value={overview?.totalCommandExecutions}
           changePercent={calculateChangePercent(
             overview?.totalCommandExecutions ?? 0,
@@ -72,13 +75,13 @@ export function OverviewPage() {
           loading={current.isLoading}
         />
         <KpiCard
-          label="Active Users"
+          label={t('metrics.activeUsers')}
           value={overview?.activeUsers}
           changePercent={calculateChangePercent(overview?.activeUsers ?? 0, prev?.activeUsers ?? 0)}
           loading={current.isLoading}
         />
         <KpiCard
-          label="Active Extensions"
+          label={t('overview.activeExtensions')}
           value={overview?.activeExtensions}
           changePercent={calculateChangePercent(
             overview?.activeExtensions ?? 0,
@@ -87,7 +90,7 @@ export function OverviewPage() {
           loading={current.isLoading}
         />
         <KpiCard
-          label="Unique Commands"
+          label={t('metrics.uniqueCommands')}
           value={overview?.uniqueCommands}
           changePercent={calculateChangePercent(
             overview?.uniqueCommands ?? 0,
@@ -96,13 +99,13 @@ export function OverviewPage() {
           loading={current.isLoading}
         />
         <KpiCard
-          label="Success Rate"
+          label={t('metrics.successRate')}
           value={rate}
-          hint={rate != null ? `${rate.toFixed(1)}%` : undefined}
+          hint={rate != null ? formatPercent(rate) : undefined}
           loading={current.isLoading}
         />
         <KpiCard
-          label="Failed Executions"
+          label={t('overview.failedExecutions')}
           value={overview?.errorCount}
           changePercent={calculateChangePercent(overview?.errorCount ?? 0, prev?.errorCount ?? 0)}
           loading={current.isLoading}
@@ -112,15 +115,15 @@ export function OverviewPage() {
       <div className="grid gap-4 xl:grid-cols-2">
         <TrendChart
           range={range}
-          title="Command Executions Over Time"
-          description="Launches over time"
+          title={t('overview.executionsOverTime')}
+          description={t('overview.launches')}
           data={trend.data}
           loading={trend.isLoading}
         />
         <TrendChart
           range={range}
-          title="Active Users Over Time"
-          description="Distinct users per day"
+          title={t('overview.usersOverTime')}
+          description={t('overview.distinctUsers')}
           data={trend.data}
           loading={trend.isLoading}
           valueKey="uniqueUsers"
@@ -130,7 +133,7 @@ export function OverviewPage() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="shadow-none">
           <CardHeader>
-            <CardTitle>Executions by Revit Version</CardTitle>
+            <CardTitle>{t('overview.executionsByRevitVersion')}</CardTitle>
           </CardHeader>
           <CardContent>
             {revitVersions.isLoading ? <LoadingBlock /> : null}
@@ -158,9 +161,9 @@ export function OverviewPage() {
 
         <Card className="shadow-none">
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle>Top 5 Extensions</CardTitle>
+            <CardTitle>{t('overview.topFiveExtensions')}</CardTitle>
             <Button asChild variant="ghost" size="sm">
-              <Link to="/plugins">View all</Link>
+              <Link to="/plugins">{t('common.viewAll')}</Link>
             </Button>
           </CardHeader>
           <CardContent>

@@ -1,29 +1,32 @@
 import { Moon, Sun } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
 
+import { LanguageSwitcher } from '@/components/common/language-switcher'
 import { GlobalFilters } from '@/components/filters/global-filters'
 import { Button } from '@/components/ui/button'
 import { MobileMenuButton } from '@/layouts/sidebar'
 import { useFiltersStore } from '@/stores/filters-store'
 import { useThemeStore } from '@/stores/theme-store'
 
-const titles: Record<string, { title: string; crumb: string }> = {
-  '/overview': { title: 'Plugin Analytics', crumb: 'OVERVIEW / ANALYTICS' },
-  '/plugins': { title: 'Extensions', crumb: 'PLUGINS / RANKING' },
-  '/commands': { title: 'Commands', crumb: 'COMMANDS / RANKING' },
-  '/users': { title: 'Users', crumb: 'USERS / ACTIVITY' },
-  '/events': { title: 'Events', crumb: 'EVENTS / REVIT' },
-}
+const titles = {
+  '/overview': { title: 'header.overviewTitle', crumb: 'header.overviewCrumb' },
+  '/plugins': { title: 'metrics.extensions', crumb: 'header.pluginsCrumb' },
+  '/commands': { title: 'nav.commands', crumb: 'header.commandsCrumb' },
+  '/users': { title: 'nav.users', crumb: 'header.usersCrumb' },
+  '/events': { title: 'nav.events', crumb: 'header.eventsCrumb' },
+} as const
 
 function resolveMeta(pathname: string) {
-  if (pathname.startsWith('/plugins/')) return { title: 'Extension details', crumb: 'PLUGINS / DETAILS' }
-  if (pathname.startsWith('/commands/')) return { title: 'Command details', crumb: 'COMMANDS / DETAILS' }
-  if (pathname.startsWith('/users/')) return { title: 'User details', crumb: 'USERS / DETAILS' }
-  return titles[pathname] ?? { title: 'Telemetry', crumb: 'DASHBOARD' }
+  if (pathname.startsWith('/plugins/')) return { title: 'header.pluginDetailTitle', crumb: 'header.pluginDetailCrumb' } as const
+  if (pathname.startsWith('/commands/')) return { title: 'header.commandDetailTitle', crumb: 'header.commandDetailCrumb' } as const
+  if (pathname.startsWith('/users/')) return { title: 'header.userDetailTitle', crumb: 'header.userDetailCrumb' } as const
+  return titles[pathname as keyof typeof titles] ?? ({ title: 'common.telemetry', crumb: 'header.dashboard' } as const)
 }
 
 export function Header() {
+  const { t } = useTranslation()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const hydrateFromSearchParams = useFiltersStore((state) => state.hydrateFromSearchParams)
@@ -77,25 +80,23 @@ export function Header() {
           <div className="flex items-start gap-2">
             <MobileMenuButton />
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{meta.title}</h1>
-                <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-success">
-                  Live
-                </span>
-              </div>
+              <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{t(meta.title)}</h1>
               <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                {meta.crumb}
+                {t(meta.crumb)}
               </p>
             </div>
           </div>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-            aria-label="Toggle theme"
-          >
-            {resolvedTheme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <LanguageSwitcher />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+              aria-label={t('header.toggleTheme')}
+            >
+              {resolvedTheme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
+            </Button>
+          </div>
         </div>
         <GlobalFilters />
       </div>

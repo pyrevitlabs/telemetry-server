@@ -1,16 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { TrendChart } from '@/components/charts/trend-chart'
 import { KpiCard } from '@/components/common/kpi-card'
 import { ErrorState, LoadingBlock } from '@/components/common/state-panel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getErrorMessage } from '@/core/api/api-error'
-import { formatNumber, formatPercent } from '@/core/utils/format'
+import { getFormatters } from '@/core/utils/format'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function CommandDetailPage() {
+  const { t, i18n } = useTranslation()
+  const { formatNumber, formatPercent } = getFormatters(i18n.resolvedLanguage)
   const { id = '' } = useParams()
   const { filter, range } = useStatisticsFilter()
 
@@ -35,7 +38,7 @@ export function CommandDetailPage() {
       <div>
         <p className="text-sm text-muted-foreground">
           <Link to="/commands" className="hover:underline">
-            Commands
+            {t('nav.commands')}
           </Link>{' '}
           / {detail.commandName || detail.commandId}
         </p>
@@ -44,19 +47,19 @@ export function CommandDetailPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <KpiCard label="Executions" value={detail.executionCount} />
-        <KpiCard label="Unique Users" value={detail.uniqueUsers} />
-        <KpiCard label="Success" value={detail.successCount} hint={`Success rate ${formatPercent(detail.successRate)}`} />
-        <KpiCard label="Errors" value={detail.errorCount} />
-        <KpiCard label="System Exits" value={detail.systemExitCount} />
-        <KpiCard label="Other Results" value={detail.unknownCount} />
+        <KpiCard label={t('metrics.executions')} value={detail.executionCount} />
+        <KpiCard label={t('metrics.uniqueUsers')} value={detail.uniqueUsers} />
+        <KpiCard label={t('metrics.success')} value={detail.successCount} hint={t('metrics.successRateHint', { rate: formatPercent(detail.successRate) })} />
+        <KpiCard label={t('metrics.errors')} value={detail.errorCount} />
+        <KpiCard label={t('metrics.systemExits')} value={detail.systemExitCount} />
+        <KpiCard label={t('metrics.otherResults')} value={detail.unknownCount} />
       </div>
 
-      <TrendChart range={range} title="Executions over time" data={detail.trend} />
+      <TrendChart range={range} title={t('chart.executionsOverTime')} data={detail.trend} />
 
       <Card className="shadow-none">
         <CardHeader>
-          <CardTitle>Revit versions</CardTitle>
+          <CardTitle>{t('metrics.revitVersions')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {detail.revitVersions.map((item) => (

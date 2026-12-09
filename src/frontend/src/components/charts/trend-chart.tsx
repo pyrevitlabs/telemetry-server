@@ -7,13 +7,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { useTranslation } from 'react-i18next'
 
 import { trendDate, trendSeries } from '@/components/charts/trend-series'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState, LoadingBlock } from '@/components/common/state-panel'
 import type { StatisticsTrend } from '@/core/types/statistics'
 import type { DateRangeUtc } from '@/core/utils/date-range'
-import { formatDateUtc, formatNumber } from '@/core/utils/format'
+import { getFormatters } from '@/core/utils/format'
 
 interface TrendChartProps {
   title: string
@@ -32,6 +33,8 @@ export function TrendChart({
   loading,
   valueKey = 'count',
 }: TrendChartProps) {
+  const { t, i18n } = useTranslation()
+  const { formatCalendarDate, formatNumber, formatShortDate } = getFormatters(i18n.resolvedLanguage)
   const series = data && trendSeries(data, range)
 
   return (
@@ -43,7 +46,7 @@ export function TrendChart({
       <CardContent className="h-72">
         {loading ? <LoadingBlock rows={6} /> : null}
         {!loading && !series ? (
-          <EmptyState title="No trend data" description="Try another period or clear filters." />
+          <EmptyState title={t('chart.empty')} description={t('chart.emptyDescription')} />
         ) : null}
         {!loading && series ? (
           <ResponsiveContainer width="100%" height="100%">
@@ -58,7 +61,7 @@ export function TrendChart({
                 tickLine={false}
                 axisLine={false}
                 minTickGap={32}
-                tickFormatter={(day: number) => formatDateUtc(trendDate(day)).toUpperCase()}
+                tickFormatter={(day: number) => formatShortDate(trendDate(day))}
               />
               <YAxis tickLine={false} axisLine={false} width={48} tickFormatter={(v) => formatNumber(Number(v))} />
               <Tooltip
@@ -68,8 +71,8 @@ export function TrendChart({
                   color: 'var(--popover-foreground)',
                 }}
                 itemStyle={{ color: 'var(--popover-foreground)' }}
-                formatter={(value) => [formatNumber(Number(value)), valueKey === 'count' ? 'Count' : 'Users']}
-                labelFormatter={(label) => formatDateUtc(trendDate(Number(label)), 'dd MMM yyyy')}
+                formatter={(value) => [formatNumber(Number(value)), valueKey === 'count' ? t('metrics.count') : t('nav.users')]}
+                labelFormatter={(label) => formatCalendarDate(trendDate(Number(label)))}
               />
               <Line
                 type="linear"

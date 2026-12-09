@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/common/state-panel'
 import { Button } from '@/components/ui/button'
@@ -14,11 +15,13 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { getErrorMessage } from '@/core/api/api-error'
-import { formatNumber, formatPercent } from '@/core/utils/format'
+import { getFormatters } from '@/core/utils/format'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function CommandsPage() {
+  const { t, i18n } = useTranslation()
+  const { formatNumber, formatPercent } = getFormatters(i18n.resolvedLanguage)
   const { filter } = useStatisticsFilter()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -43,7 +46,7 @@ export function CommandsPage() {
   return (
     <div className="space-y-4">
       <Input
-        placeholder="Search commands..."
+        placeholder={t('commands.search')}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         className="max-w-sm"
@@ -51,7 +54,7 @@ export function CommandsPage() {
 
       {query.isLoading ? <LoadingBlock /> : null}
       {!query.isLoading && (query.data?.items.length ?? 0) === 0 ? (
-        <EmptyState title="No commands found" />
+        <EmptyState title={t('commands.empty')} />
       ) : null}
 
       {(query.data?.items.length ?? 0) > 0 ? (
@@ -59,13 +62,13 @@ export function CommandsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Command Name</TableHead>
-                <TableHead>Extension</TableHead>
-                <TableHead>Executions</TableHead>
-                <TableHead>Unique Users</TableHead>
-                <TableHead>Success Count</TableHead>
-                <TableHead>Error Count</TableHead>
-                <TableHead>Success Rate</TableHead>
+                <TableHead>{t('metrics.commandName')}</TableHead>
+                <TableHead>{t('metrics.extension')}</TableHead>
+                <TableHead>{t('metrics.executions')}</TableHead>
+                <TableHead>{t('metrics.uniqueUsers')}</TableHead>
+                <TableHead>{t('metrics.successCount')}</TableHead>
+                <TableHead>{t('metrics.errorCount')}</TableHead>
+                <TableHead>{t('metrics.successRate')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -94,10 +97,10 @@ export function CommandsPage() {
 
       <div className="flex items-center justify-end gap-2">
         <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-          Previous
+          {t('common.previous')}
         </Button>
         <span className="text-sm text-muted-foreground">
-          Page {page} / {totalPages}
+          {t('common.page', { page, totalPages })}
         </span>
         <Button
           variant="outline"
@@ -105,7 +108,7 @@ export function CommandsPage() {
           disabled={page >= totalPages}
           onClick={() => setPage((p) => p + 1)}
         >
-          Next
+          {t('common.next')}
         </Button>
       </div>
     </div>

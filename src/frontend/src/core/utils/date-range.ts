@@ -5,11 +5,13 @@ export interface DateRangeUtc {
   toUtc: string
 }
 
+export const presetDays = { '7d': 7, '30d': 30, '90d': 90 } as const
+
 const millisecondsPerDay = 86_400_000
 
 /** Inclusive UTC calendar-day range ending today (UTC). */
 export function presetRange(preset: Exclude<PeriodPreset, 'custom'>, now = new Date()): DateRangeUtc {
-  const days = preset === '7d' ? 7 : preset === '30d' ? 30 : 90
+  const days = presetDays[preset]
   const toUtc = toIsoDate(now)
   const from = Date.parse(toUtc) - (days - 1) * millisecondsPerDay
   return { fromUtc: toIsoDate(new Date(from)), toUtc }
@@ -40,11 +42,4 @@ export function previousRange(range: DateRangeUtc): DateRangeUtc | undefined {
 
 function toIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10)
-}
-
-export function periodLabel(preset: PeriodPreset, range: DateRangeUtc): string {
-  if (preset === '7d') return 'Last 7 days'
-  if (preset === '30d') return 'Last 30 days'
-  if (preset === '90d') return 'Last 90 days'
-  return range.fromUtc === range.toUtc ? range.fromUtc : `${range.fromUtc} → ${range.toUtc}`
 }

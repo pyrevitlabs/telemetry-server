@@ -7,6 +7,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
@@ -14,14 +15,15 @@ import { cn } from '@/lib/utils'
 import { useUiStore } from '@/stores/ui-store'
 
 const navItems = [
-  { to: '/overview', label: 'Overview', icon: LayoutDashboard },
-  { to: '/plugins', label: 'Plugins', icon: Puzzle },
-  { to: '/commands', label: 'Commands', icon: Command },
-  { to: '/users', label: 'Users', icon: Users },
-  { to: '/events', label: 'Events', icon: Activity },
-]
+  { to: '/overview', label: 'nav.overview', icon: LayoutDashboard },
+  { to: '/plugins', label: 'nav.plugins', icon: Puzzle },
+  { to: '/commands', label: 'nav.commands', icon: Command },
+  { to: '/users', label: 'nav.users', icon: Users },
+  { to: '/events', label: 'nav.events', icon: Activity },
+] as const
 
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useTranslation()
   return (
     <nav className="flex flex-col gap-1 p-3">
       {navItems.map((item) => (
@@ -39,7 +41,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
           }
         >
           <item.icon className="size-4" />
-          {item.label}
+          {t(item.label)}
         </NavLink>
       ))}
     </nav>
@@ -47,18 +49,20 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function SidebarBrand() {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-2">
       <img src="/pyrevit-logo.png" alt="" width={32} height={32} className="size-8 shrink-0" />
       <div>
         <p className="text-sm font-semibold leading-none">pyRevit</p>
-        <p className="text-xs text-muted-foreground">Telemetry</p>
+        <p className="text-xs text-muted-foreground">{t('common.telemetry')}</p>
       </div>
     </div>
   )
 }
 
 export function Sidebar() {
+  const { t } = useTranslation()
   const open = useUiStore((state) => state.sidebarOpen)
   const setSidebarOpen = useUiStore((state) => state.setSidebarOpen)
 
@@ -76,13 +80,18 @@ export function Sidebar() {
           <button
             type="button"
             className="absolute inset-0 bg-black/50"
-            aria-label="Close navigation"
+            aria-label={t('nav.close')}
             onClick={() => setSidebarOpen(false)}
           />
           <aside className="relative z-50 flex h-full w-72 flex-col bg-sidebar shadow-xl">
             <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
               <SidebarBrand />
-              <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('nav.close')}
+                onClick={() => setSidebarOpen(false)}
+              >
                 <X className="size-4" />
               </Button>
             </div>
@@ -95,11 +104,12 @@ export function Sidebar() {
 }
 
 export function MobileMenuButton() {
+  const { t } = useTranslation()
   const toggleSidebar = useUiStore((state) => state.toggleSidebar)
   return (
     <Button variant="ghost" size="icon" className="md:hidden" onClick={toggleSidebar}>
       <Menu className="size-4" />
-      <span className="sr-only">Open menu</span>
+      <span className="sr-only">{t('nav.open')}</span>
     </Button>
   )
 }

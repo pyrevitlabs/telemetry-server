@@ -1,8 +1,9 @@
 import { TrendingDown, TrendingUp } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatChangePercent, formatNumber } from '@/core/utils/format'
+import { getFormatters } from '@/core/utils/format'
 import { cn } from '@/lib/utils'
 
 interface KpiCardProps {
@@ -14,6 +15,8 @@ interface KpiCardProps {
 }
 
 export function KpiCard({ label, value, changePercent, hint, loading }: KpiCardProps) {
+  const { t, i18n } = useTranslation()
+  const { formatChangePercent, formatNumber } = getFormatters(i18n.resolvedLanguage)
   const positive = (changePercent ?? 0) > 0
   const negative = (changePercent ?? 0) < 0
 
@@ -47,7 +50,7 @@ export function KpiCard({ label, value, changePercent, hint, loading }: KpiCardP
             ) : hint ? (
               <p className="text-sm text-muted-foreground">{hint}</p>
             ) : (
-              <p className="text-sm text-muted-foreground">vs previous period</p>
+              <p className="text-sm text-muted-foreground">{t('metrics.previousPeriod')}</p>
             )}
           </>
         )}
