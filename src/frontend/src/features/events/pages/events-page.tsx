@@ -75,7 +75,7 @@ export function EventsPage() {
         />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="flex flex-col gap-4">
         <TrendChart range={range} title="Events Over Time" data={trend.data} loading={trend.isLoading} />
         <Card className="shadow-none">
           <CardHeader>
