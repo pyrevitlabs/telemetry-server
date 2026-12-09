@@ -13,6 +13,18 @@ internal sealed class MongoNativeStatisticsJobStateRepository : IStatisticsJobSt
         _states = database.GetCollection<StatisticsJobState>("statistics_job_state");
     }
 
+    public async Task<IReadOnlyCollection<DateTime>> RecoverInterruptedDaysAsync(CancellationToken cancellationToken)
+    {
+        await _states.UpdateManyAsync(item => item.Status == "running",
+            Builders<StatisticsJobState>.Update.Set(item => item.Status, "interrupted"),
+            cancellationToken: cancellationToken);
+
+        List<DateTime> days = await _states.Find(item => item.Status == "interrupted")
+            .Project(item => item.DateUtc)
+            .ToListAsync(cancellationToken);
+        return days.Distinct().Order().ToArray();
+    }
+
     public async Task<StatisticsJobState?> GetAsync(string statisticsType, DateTime dateUtc,
         CancellationToken cancellationToken)
     {

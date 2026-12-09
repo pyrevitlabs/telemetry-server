@@ -31,6 +31,8 @@ internal sealed class StatisticsBackgroundService : BackgroundService
         try
         {
             DateTime today = DateTime.UtcNow.Date;
+            await RecoverInterruptedDaysAsync(today, stoppingToken);
+
             for (int offset = _options.Value.ReprocessDays; offset >= 1; offset--)
             {
                 await ProcessAsync(today.AddDays(-offset), stoppingToken);
@@ -55,6 +57,26 @@ internal sealed class StatisticsBackgroundService : BackgroundService
         catch (Exception ex)
         {
             _logger.LogCritical(ex, "Statistics background processing stopped unexpectedly");
+        }
+    }
+
+    private async Task RecoverInterruptedDaysAsync(DateTime today, CancellationToken cancellationToken)
+    {
+        IReadOnlyCollection<DateTime> interruptedDays;
+        // There is one worker. Any running job found at startup belongs to a previous run.
+        await using (AsyncServiceScope scope = _scopeFactory.CreateAsyncScope())
+        {
+            interruptedDays = await scope.ServiceProvider.GetRequiredService<IStatisticsJobStateRepository>()
+                .RecoverInterruptedDaysAsync(cancellationToken);
+        }
+
+        DateTime recentStart = today.AddDays(-Math.Max(0, _options.Value.ReprocessDays));
+        foreach (DateTime day in interruptedDays)
+        {
+            if (day < recentStart || day >= today)
+            {
+                await ProcessAsync(day, cancellationToken, reprocessCompleted: false);
+            }
         }
     }
 

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Testing;
 using Telemetry.Api.Application.DTOs;
 using Telemetry.Api.Application.Interfaces;
 using Telemetry.Api.Application.Services;
@@ -85,5 +86,51 @@ public class SqliteIntegrationTests : BaseIntegrationTest
         await Assert.That(revitEvent.EventType).IsEqualTo("app-startup");
         await Assert.That(revitEvent.CancelCount).IsEqualTo(1L);
         await Assert.That(revitEvent.LastActivityUtc).IsEqualTo(lastExecution.UtcDateTime);
+    }
+
+    [Test]
+    public async Task Restart_RetriesRunningJobsOutsideTheRecentWindowAndBeforeTelemetryHistory()
+    {
+        DateTime day = DateTime.UtcNow.Date.AddDays(-10);
+        DateTime dayBeforeHistory = day.AddDays(-1);
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
+        CancellationToken cancellationToken = timeout.Token;
+
+        (await Client.PostAsJsonAsync("/api/v2/scripts", CreateSampleScriptDto(new DateTimeOffset(day)),
+            cancellationToken)).EnsureSuccessStatusCode();
+
+        await using (AsyncServiceScope scope = Services.CreateAsyncScope())
+        {
+            IStatisticsJobStateRepository jobs = scope.ServiceProvider
+                .GetRequiredService<IStatisticsJobStateRepository>();
+            await Assert.That(await jobs.TryStartAsync("command", day, "1", cancellationToken)).IsTrue();
+            await Assert.That(await jobs.TryStartAsync("event", dayBeforeHistory, "1", cancellationToken)).IsTrue();
+        }
+
+        // Stop the original host with the two claims still recorded as running.
+        await base.DisposeAsync();
+
+        await using WebApplicationFactory<Program> factory = new();
+        await using WebApplicationFactory<Program> restarted = factory.WithWebHostBuilder(builder =>
+        {
+            ConfigureWebHost(builder);
+            builder.ConfigureAppConfiguration((_, configuration) =>
+                configuration.AddInMemoryCollection(new Dictionary<string, string?> {["Statistics:Enabled"] = "true"}));
+        });
+        using HttpClient client = restarted.CreateClient();
+
+        await using AsyncServiceScope restartedScope = restarted.Services.CreateAsyncScope();
+        IStatisticsJobStateRepository restartedJobs = restartedScope.ServiceProvider
+            .GetRequiredService<IStatisticsJobStateRepository>();
+        while ((await restartedJobs.GetAsync("command", day, cancellationToken))?.Status != "completed"
+               || (await restartedJobs.GetAsync("event", dayBeforeHistory, cancellationToken))?.Status != "completed")
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(50), cancellationToken);
+        }
+
+        string filter = FormattableString.Invariant($"fromUtc={day:yyyy-MM-dd}&toUtc={day:yyyy-MM-dd}");
+        StatisticsOverviewDto? overview = await client.GetFromJsonAsync<StatisticsOverviewDto>(
+            $"/api/v2/statistics/overview?{filter}", cancellationToken);
+        await Assert.That(overview!.TotalCommandExecutions).IsEqualTo(1L);
     }
 }

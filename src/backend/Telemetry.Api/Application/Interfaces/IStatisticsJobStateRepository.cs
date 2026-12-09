@@ -5,6 +5,9 @@ namespace Telemetry.Api.Application.Interfaces;
 /// <summary>Persists the state of statistics aggregation jobs.</summary>
 public interface IStatisticsJobStateRepository
 {
+    /// <summary>Releases jobs left running by the previous worker and returns the days to retry.</summary>
+    Task<IReadOnlyCollection<DateTime>> RecoverInterruptedDaysAsync(CancellationToken cancellationToken);
+
     /// <summary>Gets the state for a statistics type and UTC day.</summary>
     Task<StatisticsJobState?> GetAsync(
         string statisticsType,

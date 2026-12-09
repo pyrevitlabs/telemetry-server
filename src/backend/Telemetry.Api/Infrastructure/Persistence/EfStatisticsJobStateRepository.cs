@@ -13,6 +13,21 @@ internal sealed class EfStatisticsJobStateRepository : IStatisticsJobStateReposi
         _context = context;
     }
 
+    public async Task<IReadOnlyCollection<DateTime>> RecoverInterruptedDaysAsync(CancellationToken cancellationToken)
+    {
+        List<StatisticsJobState> interrupted = await _context.StatisticsJobStates
+            .Where(item => item.Status == "running" || item.Status == "interrupted")
+            .ToListAsync(cancellationToken);
+
+        foreach (StatisticsJobState state in interrupted)
+        {
+            _context.Entry(state).Property(item => item.Status).CurrentValue = "interrupted";
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        return interrupted.Select(item => item.DateUtc).Distinct().Order().ToArray();
+    }
+
     public Task<StatisticsJobState?> GetAsync(string statisticsType, DateTime dateUtc,
         CancellationToken cancellationToken)
     {
