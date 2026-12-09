@@ -46,6 +46,18 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
+function SidebarBrand() {
+  return (
+    <div className="flex items-center gap-2">
+      <img src="/pyrevit-logo.png" alt="" width={32} height={32} className="size-8 shrink-0" />
+      <div>
+        <p className="text-sm font-semibold leading-none">pyRevit</p>
+        <p className="text-xs text-muted-foreground">Telemetry</p>
+      </div>
+    </div>
+  )
+}
+
 export function Sidebar() {
   const open = useUiStore((state) => state.sidebarOpen)
   const setSidebarOpen = useUiStore((state) => state.setSidebarOpen)
@@ -53,14 +65,8 @@ export function Sidebar() {
   return (
     <>
       <aside className="hidden w-60 shrink-0 border-r border-sidebar-border bg-sidebar md:flex md:flex-col">
-        <div className="flex h-14 items-center gap-2 border-b border-sidebar-border px-4">
-          <div className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
-            py
-          </div>
-          <div>
-            <p className="text-sm font-semibold leading-none">pyRevit</p>
-            <p className="text-xs text-muted-foreground">Telemetry</p>
-          </div>
+        <div className="flex h-14 items-center border-b border-sidebar-border px-4">
+          <SidebarBrand />
         </div>
         <NavItems />
       </aside>
@@ -75,7 +81,7 @@ export function Sidebar() {
           />
           <aside className="relative z-50 flex h-full w-72 flex-col bg-sidebar shadow-xl">
             <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
-              <span className="font-semibold">Navigation</span>
+              <SidebarBrand />
               <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
                 <X className="size-4" />
               </Button>
