@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MongoDB.Driver;
 using Telemetry.Api.Application.Interfaces;
 using Telemetry.Api.Domain.Models;
 
@@ -7,10 +8,20 @@ namespace Telemetry.Api.Infrastructure.Persistence;
 internal sealed class EfTelemetryStatisticsSource : ITelemetryStatisticsSource
 {
     private readonly ApplicationDbContext _context;
+    private readonly IMongoDatabase? _mongoDatabase;
 
-    public EfTelemetryStatisticsSource(ApplicationDbContext context)
+    public EfTelemetryStatisticsSource(ApplicationDbContext context, IMongoDatabase? mongoDatabase = null)
     {
         _context = context;
+        _mongoDatabase = mongoDatabase;
+    }
+
+    public Task EnsureTimestampIndexesAsync(CancellationToken cancellationToken)
+    {
+        // Relational indexes are installed by migrations before the worker starts.
+        return _mongoDatabase is null
+            ? Task.CompletedTask
+            : MongoTelemetryIndexes.EnsureTimestampIndexesAsync(_mongoDatabase, cancellationToken);
     }
 
     public async Task<DateTime?> GetOldestTimestampUtcAsync(CancellationToken cancellationToken)

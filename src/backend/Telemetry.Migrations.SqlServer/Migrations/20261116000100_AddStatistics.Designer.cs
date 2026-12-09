@@ -193,6 +193,8 @@ namespace Telemetry.Migrations.SqlServer.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Timestamp");
+
                     b.ToTable("events");
                 });
 
@@ -367,6 +369,8 @@ namespace Telemetry.Migrations.SqlServer.Migrations
                         .HasColumnName("username");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExecTimestamp");
 
                     b.ToTable("scripts");
                 });

@@ -137,11 +137,29 @@ namespace Telemetry.Migrations.Postgres.Migrations
                 table: "statistics_job_state",
                 columns: new[] { "StatisticsType", "DateUtc" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_scripts_exec_timestamp",
+                table: "scripts",
+                column: "exec_timestamp");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_events_timestamp",
+                table: "events",
+                column: "timestamp");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropIndex(
+                name: "IX_scripts_exec_timestamp",
+                table: "scripts");
+
+            migrationBuilder.DropIndex(
+                name: "IX_events_timestamp",
+                table: "events");
+
             migrationBuilder.DropTable(
                 name: "command_usage_daily");
 

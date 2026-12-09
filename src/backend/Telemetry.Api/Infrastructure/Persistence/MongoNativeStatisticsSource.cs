@@ -8,22 +8,22 @@ internal sealed class MongoNativeStatisticsSource : ITelemetryStatisticsSource
 {
     private readonly IMongoCollection<EventRecord> _events;
     private readonly IMongoCollection<ScriptRecord> _scripts;
+    private readonly IMongoDatabase _database;
 
     public MongoNativeStatisticsSource(IMongoDatabase database)
     {
+        _database = database;
         _events = database.GetCollection<EventRecord>("events");
         _scripts = database.GetCollection<ScriptRecord>("scripts");
     }
 
+    public Task EnsureTimestampIndexesAsync(CancellationToken cancellationToken)
+    {
+        return MongoTelemetryIndexes.EnsureTimestampIndexesAsync(_database, cancellationToken);
+    }
+
     public async Task<DateTime?> GetOldestTimestampUtcAsync(CancellationToken cancellationToken)
     {
-        await _scripts.Indexes.CreateOneAsync(
-            new CreateIndexModel<ScriptRecord>(Builders<ScriptRecord>.IndexKeys.Ascending(item => item.ExecTimestamp)),
-            cancellationToken: cancellationToken);
-        await _events.Indexes.CreateOneAsync(
-            new CreateIndexModel<EventRecord>(Builders<EventRecord>.IndexKeys.Ascending(item => item.Timestamp)),
-            cancellationToken: cancellationToken);
-
         var script = await _scripts.Find(Builders<ScriptRecord>.Filter.Empty)
             .SortBy(item => item.ExecTimestamp)
             .Limit(1)

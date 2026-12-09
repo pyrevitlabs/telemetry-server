@@ -30,6 +30,12 @@ internal sealed class StatisticsBackgroundService : BackgroundService
 
         try
         {
+            await using (AsyncServiceScope scope = _scopeFactory.CreateAsyncScope())
+            {
+                await scope.ServiceProvider.GetRequiredService<ITelemetryStatisticsSource>()
+                    .EnsureTimestampIndexesAsync(stoppingToken);
+            }
+
             DateTime today = DateTime.UtcNow.Date;
             await RecoverInterruptedDaysAsync(today, stoppingToken);
 

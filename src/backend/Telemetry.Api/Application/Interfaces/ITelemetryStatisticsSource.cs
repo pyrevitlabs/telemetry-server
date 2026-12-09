@@ -5,6 +5,9 @@ namespace Telemetry.Api.Application.Interfaces;
 /// <summary>Reads source telemetry for a bounded UTC interval.</summary>
 public interface ITelemetryStatisticsSource
 {
+    /// <summary>Ensures the source has indexes for timestamp range queries.</summary>
+    Task EnsureTimestampIndexesAsync(CancellationToken cancellationToken);
+
     /// <summary>Gets the earliest execution or event timestamp in UTC.</summary>
     Task<DateTime?> GetOldestTimestampUtcAsync(CancellationToken cancellationToken);
 

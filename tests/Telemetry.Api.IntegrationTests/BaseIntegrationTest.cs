@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Mvc.Testing;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using System.Text;
 using Telemetry.Api.Application.DTOs;
 using Telemetry.Api.Application.Interfaces;
 using Telemetry.Api.Application.Services;
+using Telemetry.Api.Domain.Constants;
 using TUnit.Core.Interfaces;
 
 namespace Telemetry.Api.IntegrationTests;
@@ -257,6 +260,21 @@ public abstract class BaseIntegrationTest : WebApplicationFactory<Program>, IAsy
                || (await restartedJobs.GetAsync("event", dayBeforeHistory, cancellationToken))?.Status != "completed")
         {
             await Task.Delay(TimeSpan.FromMilliseconds(50), cancellationToken);
+        }
+
+        if (MongoDbDatabaseName is not null)
+        {
+            IMongoDatabase mongoDatabase = restartedScope.ServiceProvider.GetRequiredService<IMongoDatabase>();
+            foreach ((string collection, string field) in new[]
+                     {
+                         ("scripts", PropertyNames.ExecTimestamp), ("events", PropertyNames.Timestamp)
+                     })
+            {
+                using IAsyncCursor<BsonDocument> cursor = await mongoDatabase.GetCollection<BsonDocument>(collection)
+                    .Indexes.ListAsync(cancellationToken);
+                List<BsonDocument> indexes = await cursor.ToListAsync(cancellationToken);
+                await Assert.That(indexes.Any(index => index["key"].Equals(new BsonDocument(field, 1)))).IsTrue();
+            }
         }
 
         string filter = FormattableString.Invariant($"fromUtc={day:yyyy-MM-dd}&toUtc={day:yyyy-MM-dd}");

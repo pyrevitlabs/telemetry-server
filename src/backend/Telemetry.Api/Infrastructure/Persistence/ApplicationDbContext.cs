@@ -208,6 +208,11 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             ConfigureSqliteTimestamp(modelBuilder.Entity<ScriptRecord>(), PropertyNames.ExecTimestamp);
             ConfigureSqliteTimestamp(modelBuilder.Entity<EventRecord>(), PropertyNames.Timestamp);
         }
+        else
+        {
+            modelBuilder.Entity<ScriptRecord>().HasIndex(item => item.ExecTimestamp);
+            modelBuilder.Entity<EventRecord>().HasIndex(item => item.Timestamp);
+        }
 
         modelBuilder.Entity<ScriptRecord>(entity =>
         {

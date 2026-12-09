@@ -32,11 +32,6 @@ export function OverviewPage() {
     queryFn: ({ signal }) => statisticsApi.trend(filter, signal),
   })
 
-  const usersTrend = useQuery({
-    queryKey: ['trend-users', filter],
-    queryFn: ({ signal }) => statisticsApi.trend(filter, signal),
-  })
-
   const revitVersions = useQuery({
     queryKey: ['revit-versions', filter],
     queryFn: ({ signal }) => statisticsApi.revitVersions(filter, signal),
@@ -126,8 +121,8 @@ export function OverviewPage() {
           range={range}
           title="Active Users Over Time"
           description="Distinct users per day"
-          data={usersTrend.data}
-          loading={usersTrend.isLoading}
+          data={trend.data}
+          loading={trend.isLoading}
           valueKey="uniqueUsers"
         />
       </div>

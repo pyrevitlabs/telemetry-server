@@ -101,6 +101,9 @@ public class StatisticsAggregatorTests
 
     private sealed class FakeSource : ITelemetryStatisticsSource
     {
+        public Task EnsureTimestampIndexesAsync(CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<DateTime?> GetOldestTimestampUtcAsync(CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 

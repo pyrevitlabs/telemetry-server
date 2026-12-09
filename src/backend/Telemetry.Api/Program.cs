@@ -33,7 +33,7 @@ builder.Services.AddHttpLogging(logging =>
     logging.ResponseBodyLogLimit = 4096;
 });
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<ApplicationDbContext>((services, options) =>
 {
     string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     string? dbProvider = builder.Configuration.GetValue<string>("DbProvider")?.ToLower();
@@ -75,8 +75,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
             break;
         case "mongodb":
             Log.Information("Using MongoDB database");
-            string mongoDbName = builder.Configuration.GetValue<string>("MongoDbDatabaseName") ?? "pyrevit-telemetry";
-            options.UseMongoDB(connectionString, mongoDbName);
+            IMongoDatabase database = services.GetRequiredService<IMongoDatabase>();
+            options.UseMongoDB(database.Client, database.DatabaseNamespace.DatabaseName);
 
             break;
         case "mongodb_native":
@@ -87,7 +87,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 });
 
 string? dbProviderValue = builder.Configuration.GetValue<string>("DbProvider")?.ToLower();
-if (dbProviderValue?.Equals("mongodb_native") == true)
+if (dbProviderValue is "mongodb" or "mongodb_native")
 {
     string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     if (string.IsNullOrEmpty(connectionString))
@@ -96,12 +96,19 @@ if (dbProviderValue?.Equals("mongodb_native") == true)
     }
 
     string mongoDbName = builder.Configuration.GetValue<string>("MongoDbDatabaseName") ?? "pyrevit-telemetry";
-    MongoNativeDbContext.EnsureBsonConfiguration();
-    builder.Services.AddSingleton<IMongoClient>(new MongoClient(connectionString));
+    builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(connectionString));
     builder.Services.AddSingleton<IMongoDatabase>(provider =>
         provider.GetRequiredService<IMongoClient>().GetDatabase(mongoDbName));
+}
+
+if (dbProviderValue == "mongodb_native")
+{
+    MongoNativeDbContext.EnsureBsonConfiguration();
     builder.Services.AddScoped<IApplicationDbContext>(provider =>
-        new MongoNativeDbContext(provider.GetRequiredService<IMongoClient>(), mongoDbName));
+    {
+        IMongoDatabase database = provider.GetRequiredService<IMongoDatabase>();
+        return new MongoNativeDbContext(database.Client, database.DatabaseNamespace.DatabaseName);
+    });
 }
 
 else
