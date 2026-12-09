@@ -6,6 +6,7 @@ namespace Telemetry.Api.IntegrationTests;
 public class MongoDbIntegrationTests : BaseIntegrationTest
 {
     private readonly MongoDbContainer _container = new MongoDbBuilder("mongo:8.2")
+        .WithReplicaSet("rs0")
         .Build();
 
     protected override string DbProvider => "mongodb";
