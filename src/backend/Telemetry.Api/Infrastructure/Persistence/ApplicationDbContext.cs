@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MongoDB.Bson;
 using System.Data;
 using System.Data.Common;
@@ -24,6 +25,8 @@ namespace Telemetry.Api.Infrastructure.Persistence;
 /// </example>
 public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
+    internal const string StatisticsTimestampUtc = "StatisticsTimestampUtc";
+
     /// <summary>
     /// Represents the database context for the application.
     /// Provides access to the database tables and enables CRUD operations.
@@ -200,6 +203,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     {
         ConfigureStatisticsModel(modelBuilder);
 
+        if (Database.IsSqlite())
+        {
+            ConfigureSqliteTimestamp(modelBuilder.Entity<ScriptRecord>(), PropertyNames.ExecTimestamp);
+            ConfigureSqliteTimestamp(modelBuilder.Entity<EventRecord>(), PropertyNames.Timestamp);
+        }
+
         modelBuilder.Entity<ScriptRecord>(entity =>
         {
             entity.OwnsOne(e => e.Trace, trace =>
@@ -227,6 +236,20 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 });
             });
         });
+    }
+
+    private static void ConfigureSqliteTimestamp<TEntity>(EntityTypeBuilder<TEntity> entity, string sourceColumn)
+        where TEntity : class
+    {
+        string column = $"\"{sourceColumn}\"";
+        // Convert the whole seconds to UTC and keep the original fractional digits.
+        // SQLite date functions can round fractional seconds across a day boundary.
+        string utcTimestamp = $"datetime(substr({column}, 1, 19) || substr({column}, -6))"
+                              + $" || substr({column}, 20, length({column}) - 25)";
+        entity.Property<DateTime>(StatisticsTimestampUtc)
+            .HasColumnName(sourceColumn + "_utc")
+            .HasComputedColumnSql(utcTimestamp, stored: false);
+        entity.HasIndex(StatisticsTimestampUtc);
     }
 
     private static void ConfigureStatisticsModel(ModelBuilder modelBuilder)

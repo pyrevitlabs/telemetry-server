@@ -43,11 +43,16 @@ public abstract class BaseIntegrationTest : WebApplicationFactory<Program>, IAsy
 
     protected ScriptRecordDto CreateSampleScriptDto()
     {
+        return CreateSampleScriptDto(DateTimeOffset.UtcNow);
+    }
+
+    protected ScriptRecordDto CreateSampleScriptDto(DateTimeOffset timestamp, int resultCode = 0)
+    {
         return new ScriptRecordDto
         {
             SessionId = Guid.NewGuid(),
             Meta = new MetaDto {SchemaVersion = new Version(2, 0)},
-            Timestamp = DateTimeOffset.UtcNow,
+            Timestamp = timestamp,
             Username = "testuser",
             HostUsername = "hostuser",
             RevitBuild = "2024.1",
@@ -58,14 +63,14 @@ public abstract class BaseIntegrationTest : WebApplicationFactory<Program>, IAsy
             IsConfig = false,
             IsExecFromGui = true,
             ExecId = Guid.NewGuid().ToString(),
-            ExecTimestamp = DateTimeOffset.UtcNow,
+            ExecTimestamp = timestamp,
             CommandBundle = "test.extension",
             CommandExtension = "test",
             CommandName = "Test Command",
             CommandUniqueName = "test.command.unique",
             DocumentName = "test.rvt",
             DocumentPath = @"C:\test.rvt",
-            ResultCode = 0,
+            ResultCode = resultCode,
             ScriptPath = @"C:\scripts\test.py",
             Trace = new TraceInfoDto
             {
@@ -81,18 +86,23 @@ public abstract class BaseIntegrationTest : WebApplicationFactory<Program>, IAsy
 
     protected EventRecordDto CreateSampleEventDto()
     {
+        return CreateSampleEventDto(DateTimeOffset.UtcNow);
+    }
+
+    protected EventRecordDto CreateSampleEventDto(DateTimeOffset timestamp, bool cancelled = false)
+    {
         return new EventRecordDto
         {
             HandlerId = Guid.NewGuid(),
             Meta = new MetaDto {SchemaVersion = new Version(2, 0)},
             EventType = "app-startup",
             Status = "success",
-            Timestamp = DateTimeOffset.UtcNow,
+            Timestamp = timestamp,
             Username = "testuser",
             HostUsername = "hostuser",
             RevitBuild = "2024.1",
             RevitVersion = "2024",
-            Cancelled = false,
+            Cancelled = cancelled,
             DocumentId = 12345,
             DocumentType = "Project",
             DocumentTemplate = "template.rte",
