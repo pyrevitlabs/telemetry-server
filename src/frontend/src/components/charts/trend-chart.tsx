@@ -51,7 +51,7 @@ export function TrendChart({
         {!loading && series ? (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={series.points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
               <XAxis
                 dataKey="day"
                 type="number"
@@ -59,11 +59,18 @@ export function TrendChart({
                 ticks={series.ticks}
                 interval="preserveStartEnd"
                 tickLine={false}
+                tick={{ fill: 'var(--muted-foreground)' }}
                 axisLine={false}
                 minTickGap={32}
                 tickFormatter={(day: number) => formatShortDate(trendDate(day))}
               />
-              <YAxis tickLine={false} axisLine={false} width={48} tickFormatter={(v) => formatNumber(Number(v))} />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: 'var(--muted-foreground)' }}
+                width={48}
+                tickFormatter={(v) => formatNumber(Number(v))}
+              />
               <Tooltip
                 contentStyle={{
                   backgroundColor: 'var(--popover)',
