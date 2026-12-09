@@ -1,5 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -17,31 +15,22 @@ import {
 import { getErrorMessage } from '@/core/api/api-error'
 import { getFormatters } from '@/core/utils/format'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
+import { useStatisticsList } from '@/hooks/use-statistics-list'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function PluginsPage() {
   const { t, i18n } = useTranslation()
   const { formatDateTime, formatNumber, formatPercent } = getFormatters(i18n.resolvedLanguage)
   const { filter } = useStatisticsFilter()
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
-  const pageSize = 20
-
-  useEffect(() => {
-    setPage(1)
-  }, [filter, search])
-
-  const query = useQuery({
-    queryKey: ['extensions', filter, search, page],
-    queryFn: ({ signal }) =>
-      statisticsApi.extensions(filter, { page, pageSize, search, sortBy: 'executions' }, signal),
-  })
+  const { search, setSearch, page, setPage, totalPages, query } = useStatisticsList(
+    'extensions',
+    filter,
+    statisticsApi.extensions,
+  )
 
   if (query.isError) {
     return <ErrorState message={getErrorMessage(query.error)} />
   }
-
-  const totalPages = Math.max(1, Math.ceil((query.data?.totalCount ?? 0) / pageSize))
 
   return (
     <div className="space-y-4">
@@ -103,7 +92,7 @@ export function PluginsPage() {
         <Button
           variant="outline"
           size="sm"
-          disabled={page >= totalPages}
+          disabled={query.isPlaceholderData || page >= totalPages}
           onClick={() => setPage((p) => p + 1)}
         >
           {t('common.next')}
