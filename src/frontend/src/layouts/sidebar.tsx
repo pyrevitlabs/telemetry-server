@@ -33,10 +33,10 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+              'flex items-center gap-3 rounded-e-md border-s-[3px] py-2 ps-[9px] pe-3 text-sm transition-colors hover:bg-sidebar-accent',
               isActive
-                ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
+                ? 'border-sidebar-primary font-semibold text-sidebar-accent-foreground'
+                : 'border-transparent font-medium text-muted-foreground hover:text-sidebar-foreground',
             )
           }
         >
@@ -107,7 +107,7 @@ export function MobileMenuButton() {
   const { t } = useTranslation()
   const toggleSidebar = useUiStore((state) => state.toggleSidebar)
   return (
-    <Button variant="ghost" size="icon" className="md:hidden" onClick={toggleSidebar}>
+    <Button variant="header" size="icon" className="md:hidden" onClick={toggleSidebar}>
       <Menu className="size-4" />
       <span className="sr-only">{t('nav.open')}</span>
     </Button>

@@ -64,7 +64,7 @@ export function PluginsPage() {
                 <TableRow key={item.extensionId}>
                   <TableCell>
                     <Link
-                      className="font-medium text-primary hover:underline"
+                      className="content-link font-medium"
                       to={`/plugins/${encodeURIComponent(item.extensionId)}`}
                     >
                       {item.extensionId}

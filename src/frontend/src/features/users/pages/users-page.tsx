@@ -63,7 +63,7 @@ export function UsersPage() {
                 <TableRow key={item.username}>
                   <TableCell>
                     <Link
-                      className="font-medium text-primary hover:underline"
+                      className="content-link font-medium"
                       to={`/users/${encodeURIComponent(item.username)}`}
                     >
                       {item.username}

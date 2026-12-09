@@ -65,7 +65,7 @@ export function CommandsPage() {
                 <TableRow key={item.commandId}>
                   <TableCell>
                     <Link
-                      className="font-medium text-primary hover:underline"
+                      className="content-link font-medium"
                       to={`/commands/${encodeURIComponent(item.commandId)}`}
                     >
                       {item.commandName || item.commandId}

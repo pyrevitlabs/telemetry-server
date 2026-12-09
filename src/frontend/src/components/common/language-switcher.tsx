@@ -18,7 +18,7 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" aria-label={t('header.language')}>
+        <Button variant="header" aria-label={t('header.language')}>
           <Languages aria-hidden="true" />
           <span className="uppercase">{language}</span>
         </Button>

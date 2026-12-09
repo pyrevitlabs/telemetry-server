@@ -75,29 +75,29 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur">
-      <div className="flex flex-col gap-4 px-4 py-4 md:px-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-2">
-            <MobileMenuButton />
-            <div>
-              <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{t(meta.title)}</h1>
-              <p className="mt-1 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                {t(meta.crumb)}
-              </p>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <LanguageSwitcher />
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-              aria-label={t('header.toggleTheme')}
-            >
-              {resolvedTheme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
-            </Button>
+      <div className="flex items-start justify-between gap-3 bg-header px-4 pt-4 pb-2 text-header-foreground md:px-6">
+        <div className="flex min-w-0 items-start gap-2">
+          <MobileMenuButton />
+          <div className="min-w-0">
+            <h1 className="text-xl font-semibold tracking-tight wrap-break-word md:text-2xl">{t(meta.title)}</h1>
+            <p className="mt-1 text-xs font-medium tracking-[0.16em] wrap-break-word text-header-muted-foreground uppercase">
+              {t(meta.crumb)}
+            </p>
           </div>
         </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <LanguageSwitcher />
+          <Button
+            variant="header"
+            size="icon"
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            aria-label={t('header.toggleTheme')}
+          >
+            {resolvedTheme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
+          </Button>
+        </div>
+      </div>
+      <div className="px-4 pt-2 pb-4 md:px-6">
         <GlobalFilters />
       </div>
     </header>
