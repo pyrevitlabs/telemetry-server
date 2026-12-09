@@ -62,6 +62,12 @@ export function TrendChart({
               />
               <YAxis tickLine={false} axisLine={false} width={48} tickFormatter={(v) => formatNumber(Number(v))} />
               <Tooltip
+                contentStyle={{
+                  backgroundColor: 'var(--popover)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--popover-foreground)',
+                }}
+                itemStyle={{ color: 'var(--popover-foreground)' }}
                 formatter={(value) => [formatNumber(Number(value)), valueKey === 'count' ? 'Count' : 'Users']}
                 labelFormatter={(label) => formatDateUtc(trendDate(Number(label)), 'dd MMM yyyy')}
               />
