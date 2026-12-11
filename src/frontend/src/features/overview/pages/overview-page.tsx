@@ -123,67 +123,41 @@ export function OverviewPage() {
         />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="flex flex-col gap-4">
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>{t('overview.executionsByRevitVersion')}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-2">
             {revitVersions.isLoading ? <LoadingBlock /> : null}
-            <div className="space-y-3">
-              {(revitVersions.data ?? []).map((item) => {
-                const max = Math.max(...(revitVersions.data ?? []).map((row) => row.count), 1)
-                return (
-                  <div key={item.revitVersion} className="space-y-1">
-                    <div className="flex justify-between text-sm">
-                      <span>{item.revitVersion}</span>
-                      <span className="text-muted-foreground">{formatNumber(item.count)}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-muted">
-                      <div
-                        className="h-2 rounded-full bg-primary"
-                        style={{ width: `${(item.count / max) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
+            {(revitVersions.data ?? []).map((item) => (
+              <div key={item.revitVersion} className="flex justify-between text-sm">
+                <span>{item.revitVersion}</span>
+                <span className="text-muted-foreground">{formatNumber(item.count)}</span>
+              </div>
+            ))}
           </CardContent>
         </Card>
 
         <Card className="shadow-none">
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>{t('overview.topFiveExtensions')}</CardTitle>
             <Button asChild variant="ghost" size="sm">
               <Link to="/plugins">{t('common.viewAll')}</Link>
             </Button>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-2">
             {topExtensions.isLoading ? <LoadingBlock /> : null}
-            <div className="space-y-3">
-              {(topExtensions.data ?? []).map((item) => {
-                const max = Math.max(...(topExtensions.data ?? []).map((row) => row.count), 1)
-                return (
-                  <Link
-                    key={item.key}
-                    to={`/plugins/${encodeURIComponent(item.key)}`}
-                    className="block space-y-1 rounded-md p-1 hover:bg-muted/50"
-                  >
-                    <div className="flex justify-between text-sm">
-                      <span className="truncate pr-3">{item.key}</span>
-                      <span className="text-muted-foreground">{formatNumber(item.count)}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-muted">
-                      <div
-                        className="h-2 rounded-full bg-primary"
-                        style={{ width: `${(item.count / max) * 100}%` }}
-                      />
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
+            {(topExtensions.data ?? []).map((item) => (
+              <Link
+                key={item.key}
+                to={`/plugins/${encodeURIComponent(item.key)}`}
+                className="flex justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-muted/50"
+              >
+                <span className="truncate">{item.key}</span>
+                <span className="shrink-0 text-muted-foreground">{formatNumber(item.count)}</span>
+              </Link>
+            ))}
           </CardContent>
         </Card>
       </div>

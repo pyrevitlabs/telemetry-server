@@ -61,7 +61,21 @@ export function PluginDetailPage() {
 
       <TrendChart range={range} title={t('chart.executionsOverTime')} data={detail.trend} />
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="flex flex-col gap-4">
+        <Card className="shadow-none">
+          <CardHeader>
+            <CardTitle>{t('metrics.revitVersions')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {detail.revitVersions.map((item) => (
+              <div key={item.revitVersion} className="flex justify-between text-sm">
+                <span>{item.revitVersion}</span>
+                <span className="text-muted-foreground">{formatNumber(item.count)}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>{t('metrics.topCommands')}</CardTitle>
@@ -76,20 +90,6 @@ export function PluginDetailPage() {
                 <span>{item.commandName || item.commandId}</span>
                 <span className="text-muted-foreground">{formatNumber(item.executionCount)}</span>
               </Link>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-none">
-          <CardHeader>
-            <CardTitle>{t('metrics.revitVersions')}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {detail.revitVersions.map((item) => (
-              <div key={item.revitVersion} className="flex justify-between text-sm">
-                <span>{item.revitVersion}</span>
-                <span className="text-muted-foreground">{formatNumber(item.count)}</span>
-              </div>
             ))}
           </CardContent>
         </Card>

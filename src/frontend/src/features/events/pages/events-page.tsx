@@ -110,30 +110,32 @@ export function EventsPage() {
       {!events.isLoading && rows.length === 0 ? <EmptyState title={t('events.empty')} /> : null}
 
       {rows.length > 0 ? (
-        <div className="overflow-x-auto rounded-xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('metrics.eventType')}</TableHead>
-                <TableHead>{t('metrics.count')}</TableHead>
-                <TableHead>{t('metrics.uniqueUsers')}</TableHead>
-                <TableHead>{t('metrics.cancelledCount')}</TableHead>
-                <TableHead>{t('metrics.lastActivity')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((item) => (
-                <TableRow key={item.eventType}>
-                  <TableCell>{item.eventType}</TableCell>
-                  <TableCell>{formatNumber(item.eventCount)}</TableCell>
-                  <TableCell>{formatNumber(item.uniqueUsers)}</TableCell>
-                  <TableCell>{formatNumber(item.cancelCount)}</TableCell>
-                  <TableCell>{formatDateTime(item.lastActivityUtc)}</TableCell>
+        <Card className="shadow-none">
+          <CardContent>
+            <Table className="[&_th:first-child]:pl-0 [&_td:first-child]:pl-0 [&_th:last-child]:pr-0 [&_td:last-child]:pr-0">
+              <TableHeader className="[&_tr]:border-0 [&_th]:h-auto [&_th]:pb-2">
+                <TableRow>
+                  <TableHead>{t('metrics.eventType')}</TableHead>
+                  <TableHead>{t('metrics.count')}</TableHead>
+                  <TableHead>{t('metrics.uniqueUsers')}</TableHead>
+                  <TableHead>{t('metrics.cancelledCount')}</TableHead>
+                  <TableHead>{t('metrics.lastActivity')}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody className="[&_tr]:border-0 [&_td]:py-1 [&_td:not(:first-child)]:text-muted-foreground">
+                {rows.map((item) => (
+                  <TableRow key={item.eventType}>
+                    <TableCell>{item.eventType}</TableCell>
+                    <TableCell>{formatNumber(item.eventCount)}</TableCell>
+                    <TableCell>{formatNumber(item.uniqueUsers)}</TableCell>
+                    <TableCell>{formatNumber(item.cancelCount)}</TableCell>
+                    <TableCell>{formatDateTime(item.lastActivityUtc)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       ) : null}
     </div>
   )
