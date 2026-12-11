@@ -8,20 +8,23 @@ import { ErrorState, LoadingBlock } from '@/components/common/state-panel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getErrorMessage } from '@/core/api/api-error'
 import { getFormatters } from '@/core/utils/format'
+import { usePreviousStatisticsDetail } from '@/hooks/use-previous-statistics-detail'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function PluginDetailPage() {
   const { t, i18n } = useTranslation()
-  const { formatNumber, formatPercent } = getFormatters(i18n.resolvedLanguage)
+  const { formatNumber } = getFormatters(i18n.resolvedLanguage)
   const { id = '' } = useParams()
-  const { filter, range } = useStatisticsFilter()
+  const { filter, previousFilter, range } = useStatisticsFilter()
 
   const query = useQuery({
     queryKey: ['extension-detail', id, filter],
     queryFn: ({ signal }) => statisticsApi.extensionDetail(id, filter, signal),
     enabled: Boolean(id),
   })
+  const previous = usePreviousStatisticsDetail('extension-detail', id, previousFilter, statisticsApi.extensionDetail)
+  const prev = previous === null ? { executionCount: 0, uniqueUsers: 0, uniqueCommands: 0 } : previous
 
   if (query.isError) {
     return <ErrorState message={getErrorMessage(query.error)} />
@@ -32,6 +35,10 @@ export function PluginDetailPage() {
   }
 
   const detail = query.data
+  const previousRate = detail.successCount + detail.errorCount > 0
+    && previous && previous.successCount + previous.errorCount > 0
+    ? previous.successRate
+    : undefined
 
   return (
     <div className="space-y-6">
@@ -46,10 +53,10 @@ export function PluginDetailPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label={t('metrics.executions')} value={detail.executionCount} />
-        <KpiCard label={t('metrics.uniqueUsers')} value={detail.uniqueUsers} />
-        <KpiCard label={t('nav.commands')} value={detail.uniqueCommands} />
-        <KpiCard label={t('metrics.successRate')} value={detail.successRate} hint={formatPercent(detail.successRate)} />
+        <KpiCard label={t('metrics.executions')} value={detail.executionCount} previousValue={prev?.executionCount} />
+        <KpiCard label={t('metrics.uniqueUsers')} value={detail.uniqueUsers} previousValue={prev?.uniqueUsers} />
+        <KpiCard label={t('nav.commands')} value={detail.uniqueCommands} previousValue={prev?.uniqueCommands} />
+        <KpiCard label={t('metrics.successRate')} value={detail.successRate} previousValue={previousRate} percent />
       </div>
 
       <TrendChart range={range} title={t('chart.executionsOverTime')} data={detail.trend} />

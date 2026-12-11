@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import { previousRange } from '@/core/utils/date-range'
 import { useFiltersStore } from '@/stores/filters-store'
 
 export function useStatisticsFilter(scope: 'commands' | 'events' = 'commands') {
@@ -26,5 +27,8 @@ export function useStatisticsFilter(scope: 'commands' | 'events' = 'commands') {
     [commandId, eventType, extensionId, fromUtc, revitVersion, scope, toUtc, username],
   )
 
-  return { filter, range, preset }
+  const previous = previousRange(range)
+  const previousFilter = previous && { ...filter, ...previous }
+
+  return { filter, previousFilter, range, preset }
 }

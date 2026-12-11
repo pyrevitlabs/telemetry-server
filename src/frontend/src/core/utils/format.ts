@@ -13,6 +13,10 @@ function createFormatters(locale: string) {
     maximumFractionDigits: 1,
     signDisplay: 'exceptZero',
   })
+  const points = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  })
   const shortDate = new Intl.DateTimeFormat(locale, {
     month: 'short', day: 'numeric', timeZone: 'UTC',
   })
@@ -30,6 +34,9 @@ function createFormatters(locale: string) {
     },
     formatChangePercent(value: number) {
       return Number.isFinite(value) ? change.format(value / 100) : '—'
+    },
+    formatPercentagePointChange(value: number) {
+      return points.format(value)
     },
     formatShortDate(value: string) {
       return shortDate.format(new Date(value))

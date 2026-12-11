@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { TrendChart } from '@/components/charts/trend-chart'
@@ -21,7 +21,7 @@ import { statisticsApi } from '@/services/statistics-api'
 export function EventsPage() {
   const { t, i18n } = useTranslation()
   const { formatDateTime, formatNumber } = getFormatters(i18n.resolvedLanguage)
-  const { filter, range } = useStatisticsFilter('events')
+  const { filter, previousFilter, range } = useStatisticsFilter('events')
 
   const events = useQuery({
     queryKey: ['events', filter],
@@ -43,6 +43,16 @@ export function EventsPage() {
     queryFn: ({ signal }) => statisticsApi.overview(filter, signal),
   })
 
+  const previousOverview = useQuery({
+    queryKey: ['overview-events', previousFilter],
+    queryFn: previousFilter ? ({ signal }) => statisticsApi.overview(previousFilter, signal) : skipToken,
+  })
+
+  const previousEvents = useQuery({
+    queryKey: ['events', previousFilter],
+    queryFn: previousFilter ? ({ signal }) => statisticsApi.events(previousFilter, signal) : skipToken,
+  })
+
   const rows = events.data ?? []
 
   if (events.isError) {
@@ -52,16 +62,28 @@ export function EventsPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label={t('events.totalEvents')} value={overview.data?.totalEvents} loading={overview.isLoading} />
+        <KpiCard
+          label={t('events.totalEvents')}
+          value={overview.data?.totalEvents}
+          previousValue={previousOverview.data?.totalEvents}
+          loading={overview.isLoading}
+        />
         <KpiCard
           label={t('metrics.activeUsers')}
           value={overview.data?.activeEventUsers}
+          previousValue={previousOverview.data?.activeEventUsers}
           loading={overview.isLoading}
         />
-        <KpiCard label={t('events.eventTypes')} value={events.data?.length} loading={events.isLoading} />
+        <KpiCard
+          label={t('events.eventTypes')}
+          value={events.data?.length}
+          previousValue={previousEvents.data?.length}
+          loading={events.isLoading}
+        />
         <KpiCard
           label={t('events.cancelledEvents')}
           value={rows.reduce((sum, item) => sum + item.cancelCount, 0)}
+          previousValue={previousEvents.data?.reduce((sum, item) => sum + item.cancelCount, 0)}
           loading={events.isLoading}
         />
       </div>

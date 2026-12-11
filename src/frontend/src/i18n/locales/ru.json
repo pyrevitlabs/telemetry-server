@@ -80,7 +80,8 @@
     "revitVersions": "Версии Revit",
     "topExtensions": "Популярные расширения",
     "topCommands": "Популярные команды",
-    "previousPeriod": "к предыдущему периоду"
+    "previousPeriodZero": "Было 0 в предыдущем периоде",
+    "percentagePointChange": "{{change}} п. п."
   },
   "overview": {
     "totalCommandExecutions": "Всего запусков команд",

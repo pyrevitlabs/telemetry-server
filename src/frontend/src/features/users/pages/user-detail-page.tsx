@@ -8,6 +8,7 @@ import { ErrorState, LoadingBlock } from '@/components/common/state-panel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getErrorMessage } from '@/core/api/api-error'
 import { getFormatters } from '@/core/utils/format'
+import { usePreviousStatisticsDetail } from '@/hooks/use-previous-statistics-detail'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
@@ -15,13 +16,15 @@ export function UserDetailPage() {
   const { t, i18n } = useTranslation()
   const { formatNumber } = getFormatters(i18n.resolvedLanguage)
   const { id = '' } = useParams()
-  const { filter, range } = useStatisticsFilter()
+  const { filter, previousFilter, range } = useStatisticsFilter()
 
   const query = useQuery({
     queryKey: ['user-detail', id, filter],
     queryFn: ({ signal }) => statisticsApi.userDetail(id, filter, signal),
     enabled: Boolean(id),
   })
+  const previous = usePreviousStatisticsDetail('user-detail', id, previousFilter, statisticsApi.userDetail)
+  const prev = previous === null ? { executionCount: 0, uniqueExtensions: 0, uniqueCommands: 0 } : previous
 
   if (query.isError) {
     return <ErrorState message={getErrorMessage(query.error)} />
@@ -46,9 +49,9 @@ export function UserDetailPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <KpiCard label={t('metrics.executions')} value={detail.executionCount} />
-        <KpiCard label={t('metrics.extensions')} value={detail.uniqueExtensions} />
-        <KpiCard label={t('nav.commands')} value={detail.uniqueCommands} />
+        <KpiCard label={t('metrics.executions')} value={detail.executionCount} previousValue={prev?.executionCount} />
+        <KpiCard label={t('metrics.extensions')} value={detail.uniqueExtensions} previousValue={prev?.uniqueExtensions} />
+        <KpiCard label={t('nav.commands')} value={detail.uniqueCommands} previousValue={prev?.uniqueCommands} />
       </div>
 
       <TrendChart range={range} title={t('users.activityOverTime')} data={detail.trend} />

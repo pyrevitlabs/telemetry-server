@@ -8,17 +8,14 @@ import { ErrorState, LoadingBlock } from '@/components/common/state-panel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { getErrorMessage } from '@/core/api/api-error'
-import { calculateChangePercent, getFormatters, successRate } from '@/core/utils/format'
-import { previousRange } from '@/core/utils/date-range'
+import { getFormatters, successRate } from '@/core/utils/format'
 import { useStatisticsFilter } from '@/hooks/use-statistics-filter'
 import { statisticsApi } from '@/services/statistics-api'
 
 export function OverviewPage() {
   const { t, i18n } = useTranslation()
-  const { formatNumber, formatPercent } = getFormatters(i18n.resolvedLanguage)
-  const { filter, range } = useStatisticsFilter()
-  const previous = previousRange(range)
-  const previousFilter = previous && { ...filter, ...previous }
+  const { formatNumber } = getFormatters(i18n.resolvedLanguage)
+  const { filter, previousFilter, range } = useStatisticsFilter()
 
   const current = useQuery({
     queryKey: ['overview', filter],
@@ -61,6 +58,10 @@ export function OverviewPage() {
   const overview = current.data
   const prev = previousOverview.data
   const rate = overview ? successRate(overview.successCount, overview.errorCount) : undefined
+  const previousRate = overview && overview.successCount + overview.errorCount > 0
+    && prev && prev.successCount + prev.errorCount > 0
+    ? successRate(prev.successCount, prev.errorCount)
+    : undefined
 
   return (
     <div className="space-y-6">
@@ -68,46 +69,38 @@ export function OverviewPage() {
         <KpiCard
           label={t('overview.totalCommandExecutions')}
           value={overview?.totalCommandExecutions}
-          changePercent={calculateChangePercent(
-            overview?.totalCommandExecutions ?? 0,
-            prev?.totalCommandExecutions ?? 0,
-          )}
+          previousValue={prev?.totalCommandExecutions}
           loading={current.isLoading}
         />
         <KpiCard
           label={t('metrics.activeUsers')}
           value={overview?.activeUsers}
-          changePercent={calculateChangePercent(overview?.activeUsers ?? 0, prev?.activeUsers ?? 0)}
+          previousValue={prev?.activeUsers}
           loading={current.isLoading}
         />
         <KpiCard
           label={t('overview.activeExtensions')}
           value={overview?.activeExtensions}
-          changePercent={calculateChangePercent(
-            overview?.activeExtensions ?? 0,
-            prev?.activeExtensions ?? 0,
-          )}
+          previousValue={prev?.activeExtensions}
           loading={current.isLoading}
         />
         <KpiCard
           label={t('metrics.uniqueCommands')}
           value={overview?.uniqueCommands}
-          changePercent={calculateChangePercent(
-            overview?.uniqueCommands ?? 0,
-            prev?.uniqueCommands ?? 0,
-          )}
+          previousValue={prev?.uniqueCommands}
           loading={current.isLoading}
         />
         <KpiCard
           label={t('metrics.successRate')}
           value={rate}
-          hint={rate != null ? formatPercent(rate) : undefined}
+          previousValue={previousRate}
+          percent
           loading={current.isLoading}
         />
         <KpiCard
           label={t('overview.failedExecutions')}
           value={overview?.errorCount}
-          changePercent={calculateChangePercent(overview?.errorCount ?? 0, prev?.errorCount ?? 0)}
+          previousValue={prev?.errorCount}
           loading={current.isLoading}
         />
       </div>

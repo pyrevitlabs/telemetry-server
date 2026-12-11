@@ -78,7 +78,8 @@
     "revitVersions": "Revit versions",
     "topExtensions": "Top extensions",
     "topCommands": "Top commands",
-    "previousPeriod": "vs previous period"
+    "previousPeriodZero": "Was 0 in the previous period",
+    "percentagePointChange": "{{change}} pp"
   },
   "overview": {
     "totalCommandExecutions": "Total Command Executions",
