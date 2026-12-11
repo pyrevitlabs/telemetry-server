@@ -1,0 +1,132 @@
+{
+  "common": {
+    "telemetry": "Telemetry",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "retry": "Retry",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page, number}} / {{totalPages, number}}",
+    "viewAll": "View all"
+  },
+  "nav": {
+    "overview": "Overview",
+    "plugins": "Plugins",
+    "commands": "Commands",
+    "users": "Users",
+    "events": "Events",
+    "open": "Open menu",
+    "close": "Close navigation"
+  },
+  "header": {
+    "language": "Language",
+    "toggleTheme": "Toggle theme",
+    "overviewTitle": "Plugin Analytics",
+    "overviewCrumb": "OVERVIEW / ANALYTICS",
+    "pluginsCrumb": "PLUGINS / RANKING",
+    "commandsCrumb": "COMMANDS / RANKING",
+    "usersCrumb": "USERS / ACTIVITY",
+    "eventsCrumb": "EVENTS / REVIT",
+    "pluginDetailTitle": "Extension details",
+    "pluginDetailCrumb": "PLUGINS / DETAILS",
+    "commandDetailTitle": "Command details",
+    "commandDetailCrumb": "COMMANDS / DETAILS",
+    "userDetailTitle": "User details",
+    "userDetailCrumb": "USERS / DETAILS",
+    "dashboard": "DASHBOARD",
+    "documentTitle": "pyRevit Telemetry"
+  },
+  "filters": {
+    "lastDays_one": "Last {{count}} day",
+    "lastDays_other": "Last {{count}} days",
+    "customRange": "Custom range",
+    "customDateRange": "Custom date range",
+    "customRangeUtc": "Custom range (UTC)",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "reversedRange": "End date must be on or after the start date.",
+    "revitVersion": "Revit version",
+    "allRevitVersions": "All Revit versions",
+    "allEventTypes": "All event types",
+    "allExtensions": "All extensions"
+  },
+  "metrics": {
+    "extensions": "Extensions",
+    "extension": "Extension",
+    "extensionName": "Extension Name",
+    "commandName": "Command Name",
+    "executions": "Executions",
+    "executionCount": "Execution Count",
+    "totalExecutions": "Total Executions",
+    "uniqueUsers": "Unique Users",
+    "uniqueCommands": "Unique Commands",
+    "uniqueExtensions": "Unique Extensions",
+    "successCount": "Success Count",
+    "errorCount": "Error Count",
+    "successRate": "Success Rate",
+    "successRateHint": "Success rate {{rate}}",
+    "success": "Success",
+    "errors": "Errors",
+    "systemExits": "System Exits",
+    "otherResults": "Other Results",
+    "count": "Count",
+    "eventType": "Event type",
+    "cancelledCount": "Cancelled Count",
+    "username": "Username",
+    "lastActivity": "Last Activity",
+    "activeUsers": "Active Users",
+    "revitVersions": "Revit versions",
+    "topExtensions": "Top extensions",
+    "topCommands": "Top commands",
+    "previousPeriodZero": "Was 0 in the previous period",
+    "percentagePointChange": "{{change}} pp"
+  },
+  "overview": {
+    "totalCommandExecutions": "Total Command Executions",
+    "activeExtensions": "Active Extensions",
+    "failedExecutions": "Failed Executions",
+    "executionsOverTime": "Command Executions Over Time",
+    "usersOverTime": "Active Users Over Time",
+    "launches": "Launches over time",
+    "distinctUsers": "Distinct users per day",
+    "executionsByRevitVersion": "Executions by Revit Version",
+    "topFiveExtensions": "Top 5 Extensions"
+  },
+  "plugins": {
+    "search": "Search extensions...",
+    "empty": "No extensions found"
+  },
+  "commands": {
+    "search": "Search commands...",
+    "empty": "No commands found"
+  },
+  "users": {
+    "search": "Search users...",
+    "empty": "No users found",
+    "activityOverTime": "Activity over time"
+  },
+  "events": {
+    "totalEvents": "Total Events",
+    "eventTypes": "Event Types",
+    "cancelledEvents": "Cancelled Events",
+    "overTime": "Events Over Time",
+    "byRevitVersion": "Events by Revit Version",
+    "empty": "No events found"
+  },
+  "chart": {
+    "executionsOverTime": "Executions over time",
+    "empty": "No trend data",
+    "emptyDescription": "Try another period or clear filters."
+  },
+  "errors": {
+    "title": "Failed to load data",
+    "network": "Network error. Check API availability and CORS settings.",
+    "unauthorized": "Unauthorized. Authentication is required.",
+    "forbidden": "Access denied.",
+    "notFound": "Resource not found.",
+    "tooManyRequests": "Too many requests. Try again later.",
+    "server": "Server error. Try again later.",
+    "requestFailed": "Request failed with status {{status}}.",
+    "unexpected": "Unexpected error"
+  }
+}

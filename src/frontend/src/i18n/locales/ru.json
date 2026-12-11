@@ -1,0 +1,134 @@
+{
+  "common": {
+    "telemetry": "Телеметрия",
+    "cancel": "Отмена",
+    "apply": "Применить",
+    "retry": "Повторить",
+    "previous": "Назад",
+    "next": "Далее",
+    "page": "Страница {{page, number}} из {{totalPages, number}}",
+    "viewAll": "Смотреть все"
+  },
+  "nav": {
+    "overview": "Обзор",
+    "plugins": "Плагины",
+    "commands": "Команды",
+    "users": "Пользователи",
+    "events": "События",
+    "open": "Открыть меню",
+    "close": "Закрыть меню"
+  },
+  "header": {
+    "language": "Язык",
+    "toggleTheme": "Переключить тему",
+    "overviewTitle": "Аналитика плагинов",
+    "overviewCrumb": "Обзор / Аналитика",
+    "pluginsCrumb": "Плагины / Рейтинг",
+    "commandsCrumb": "Команды / Рейтинг",
+    "usersCrumb": "Пользователи / Активность",
+    "eventsCrumb": "События / Revit",
+    "pluginDetailTitle": "Сведения о расширении",
+    "pluginDetailCrumb": "Плагины / Сведения",
+    "commandDetailTitle": "Сведения о команде",
+    "commandDetailCrumb": "Команды / Сведения",
+    "userDetailTitle": "Сведения о пользователе",
+    "userDetailCrumb": "Пользователи / Сведения",
+    "dashboard": "Панель аналитики",
+    "documentTitle": "Телеметрия pyRevit"
+  },
+  "filters": {
+    "lastDays_one": "Последний {{count}} день",
+    "lastDays_other": "Последние {{count}} дня",
+    "customRange": "Другой период",
+    "customDateRange": "Выбор периода",
+    "customRangeUtc": "Выбор периода (UTC)",
+    "startDate": "Дата начала",
+    "endDate": "Дата окончания",
+    "reversedRange": "Дата окончания должна совпадать с датой начала или быть позже.",
+    "revitVersion": "Версия Revit",
+    "allRevitVersions": "Все версии Revit",
+    "allEventTypes": "Все типы событий",
+    "allExtensions": "Все расширения",
+    "lastDays_few": "Последние {{count}} дня",
+    "lastDays_many": "Последние {{count}} дней"
+  },
+  "metrics": {
+    "extensions": "Расширения",
+    "extension": "Расширение",
+    "extensionName": "Название расширения",
+    "commandName": "Название команды",
+    "executions": "Запуски",
+    "executionCount": "Количество запусков",
+    "totalExecutions": "Всего запусков",
+    "uniqueUsers": "Уникальные пользователи",
+    "uniqueCommands": "Уникальные команды",
+    "uniqueExtensions": "Уникальные расширения",
+    "successCount": "Успешные запуски",
+    "errorCount": "Количество ошибок",
+    "successRate": "Доля успешных запусков",
+    "successRateHint": "Доля успешных запусков: {{rate}}",
+    "success": "Успешные запуски",
+    "errors": "Ошибки",
+    "systemExits": "Системные выходы",
+    "otherResults": "Другие результаты",
+    "count": "Количество",
+    "eventType": "Тип события",
+    "cancelledCount": "Количество отмен",
+    "username": "Имя пользователя",
+    "lastActivity": "Последняя активность",
+    "activeUsers": "Активные пользователи",
+    "revitVersions": "Версии Revit",
+    "topExtensions": "Популярные расширения",
+    "topCommands": "Популярные команды",
+    "previousPeriodZero": "Было 0 в предыдущем периоде",
+    "percentagePointChange": "{{change}} п. п."
+  },
+  "overview": {
+    "totalCommandExecutions": "Всего запусков команд",
+    "activeExtensions": "Активные расширения",
+    "failedExecutions": "Неудачные запуски",
+    "executionsOverTime": "Динамика запусков команд",
+    "usersOverTime": "Динамика активности пользователей",
+    "launches": "Запуски по дням",
+    "distinctUsers": "Уникальные пользователи по дням",
+    "executionsByRevitVersion": "Запуски по версиям Revit",
+    "topFiveExtensions": "5 самых популярных расширений"
+  },
+  "plugins": {
+    "search": "Поиск расширений…",
+    "empty": "Расширения не найдены"
+  },
+  "commands": {
+    "search": "Поиск команд…",
+    "empty": "Команды не найдены"
+  },
+  "users": {
+    "search": "Поиск пользователей…",
+    "empty": "Пользователи не найдены",
+    "activityOverTime": "Динамика активности"
+  },
+  "events": {
+    "totalEvents": "Всего событий",
+    "eventTypes": "Типы событий",
+    "cancelledEvents": "Отменённые события",
+    "overTime": "Динамика событий",
+    "byRevitVersion": "События по версиям Revit",
+    "empty": "События не найдены"
+  },
+  "chart": {
+    "executionsOverTime": "Динамика запусков",
+    "empty": "Нет данных для графика",
+    "emptyDescription": "Выберите другой период или сбросьте фильтры."
+  },
+  "errors": {
+    "title": "Не удалось загрузить данные",
+    "network": "Ошибка сети. Проверьте доступность API и настройки CORS.",
+    "unauthorized": "Необходимо войти в систему.",
+    "forbidden": "Доступ запрещён.",
+    "notFound": "Ресурс не найден.",
+    "tooManyRequests": "Слишком много запросов. Повторите попытку позже.",
+    "server": "Ошибка сервера. Повторите попытку позже.",
+    "requestFailed": "Не удалось выполнить запрос. Код ответа {{status}}.",
+    "unexpected": "Неожиданная ошибка"
+  }
+}
