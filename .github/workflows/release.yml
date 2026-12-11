@@ -17,7 +17,7 @@ permissions:
   packages: write
 
 jobs:
-  tests:
+  backend-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -47,9 +47,63 @@ jobs:
         with:
           name: test-results
           path: TestResults/**
-  
-  publish:
-    needs: [ tests ]
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test frontend
+        run: npm test
+
+  frontend-build:
+    needs: [ frontend-tests ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Upload frontend build
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist
+          path: src/frontend/dist/
+          if-no-files-found: error
+
+  backend-build:
+    needs: [ backend-tests ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -90,7 +144,7 @@ jobs:
             ${{ env.PUBLISH_PATH }}/**
   
   app-release:
-    needs: [ publish ]
+    needs: [ backend-build, frontend-build ]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
@@ -100,26 +154,26 @@ jobs:
           name: publish
           path: ${{ env.PUBLISH_PATH }}
 
-      - name: Set version
-        id: vars
-        run: |
-          VERSION=${GITHUB_REF_NAME}
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+      - name: Download frontend build
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-dist
+          path: frontend-dist
 
-      - name: Create zip
+      - name: Create release archives
         run: |
-          cd ${{ env.PUBLISH_PATH }}
-          zip -r ../telemetry-server-${{ steps.vars.outputs.version }}.zip .
+          (cd "$PUBLISH_PATH" && zip -r "../telemetry-server-${GITHUB_REF_NAME}.zip" .)
+          (cd frontend-dist && zip -r "../telemetry-dashboard-${GITHUB_REF_NAME}.zip" .)
 
-      - name: Generate checksum
+      - name: Generate checksums
         run: |
-          sha256sum telemetry-server-${{ steps.vars.outputs.version }}.zip > checksums.txt
+          sha256sum "telemetry-server-${GITHUB_REF_NAME}.zip" "telemetry-dashboard-${GITHUB_REF_NAME}.zip" > checksums.txt
 
       - name: Generate metadata
         run: |
           cat <<EOF > build-info.json
           {
-            "version": "${{ steps.vars.outputs.version }}",
+            "version": "${GITHUB_REF_NAME}",
             "commit": "${GITHUB_SHA}",
             "ref": "${GITHUB_REF}",
             "run_id": "${GITHUB_RUN_ID}",
@@ -136,13 +190,26 @@ jobs:
           prerelease: false
           generate_release_notes: true
           files: |
-            telemetry-server-${{ steps.vars.outputs.version }}.zip
+            telemetry-server-${{ github.ref_name }}.zip
+            telemetry-dashboard-${{ github.ref_name }}.zip
             checksums.txt
             build-info.json
   
   docker:
-    needs: [ tests ]
+    needs: [ backend-build, frontend-build ]
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: api
+            image-suffix: ''
+            dockerfile: src/backend/Telemetry.Api/Dockerfile
+            description: A high-performance .NET 10 Web API service designed to collect and store telemetry data from pyRevit.
+          - component: dashboard
+            image-suffix: '-dashboard'
+            dockerfile: src/frontend/Dockerfile
+            description: A dashboard for viewing pyRevit telemetry statistics.
     permissions:
       contents: read
       packages: write
@@ -162,7 +229,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/${{ github.repository }}${{ matrix.image-suffix }}
           tags: |
             type=semver,pattern={{version}}
             type=raw,value=latest
@@ -170,7 +237,7 @@ jobs:
           labels: |
             org.opencontainers.image.authors=${{ github.repository_owner }}, Biseuv Olzhas (dosymep)
             org.opencontainers.image.licenses=GPL-3.0
-            org.opencontainers.image.description=A high-performance .NET 10 Web API service designed to collect and store telemetry data from pyRevit.
+            org.opencontainers.image.description=${{ matrix.description }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -184,24 +251,23 @@ jobs:
         with:
           platforms: linux/amd64
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
           context: .
-          file: src/backend/Telemetry.Api/Dockerfile
-          tags: ghcr.io/${{ github.repository }}:ci-check
+          file: ${{ matrix.dockerfile }}
+          tags: ghcr.io/${{ github.repository }}${{ matrix.image-suffix }}:ci-check
 
       - name: Build and push
         if: startsWith(github.ref, 'refs/tags/')
         uses: docker/build-push-action@v7
         with:
           platforms: linux/amd64,linux/arm64
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
           push: true
           context: .
-          file: src/backend/Telemetry.Api/Dockerfile
+          file: ${{ matrix.dockerfile }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
-          build-args: |
-            VERSION=${{ steps.meta.outputs.version }}
+          build-args: ${{ matrix.component == 'api' && format('VERSION={0}', steps.meta.outputs.version) || '' }}
