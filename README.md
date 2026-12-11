@@ -51,7 +51,7 @@ docker pull ghcr.io/pyrevitlabs/telemetry-server:latest
 ```
 
 To run the API and dashboard locally with PostgreSQL, copy `.env.example` to `.env` if needed and set the
-`POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` values.
+`POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` values. The PostgreSQL override uses `postgres:19-alpine`.
 
 ```bash
 ASPNETCORE_ENVIRONMENT=Development \
@@ -59,6 +59,9 @@ ASPNETCORE_ENVIRONMENT=Development \
 ```
 
 Open the dashboard at http://localhost:3000 and check the API at http://localhost:8080/api/v2/status.
+Use the language switcher in the dashboard header to choose English or Russian. The dashboard saves your choice
+in the browser. On the Events tab, use the event type filter to narrow the totals, trend, and Revit version breakdown.
+
 To follow the API and aggregation logs, use
 `docker compose -f docker-compose.yml -f docker-compose.postgres.yml logs -f telemetry-api`.
 
@@ -115,11 +118,19 @@ daily aggregates from the earliest telemetry record. It recalculates the last `R
 at startup and at the scheduled time. Run one statistics worker per database so that startup recovery only picks
 up jobs left by a previous process.
 
+Timestamp indexes support aggregation of scripts and events. Relational migrations create the indexes, and the
+statistics worker ensures they exist on startup for both MongoDB providers.
+
+The worker trims usernames and converts them to lowercase when building daily aggregates. The `username` filter
+and user detail route use the same normalization. Previously stored aggregates pick up the change when reprocessed.
+
 Endpoints under `/api/v2/statistics` include `overview`, paginated `commands`, `extensions`, and `users` rankings
 and their detail routes, `commands/top`, `extensions/top`, `users/top`, `trend`, `commands/results`, `events`,
-`events/trend`, `revit-versions`, and `filter-options`. Supported filters include the inclusive UTC dates
-`fromUtc` and `toUtc` (`YYYY-MM-DD`), as well as `extensionId`, `commandId`, `username`, and `revitVersion`
-where applicable.
+`events/trend`, `events/revit-versions`, `revit-versions`, and `filter-options`. Supported filters include the
+inclusive UTC dates `fromUtc` and `toUtc` (`YYYY-MM-DD`), as well as `extensionId`, `commandId`, `username`, and
+`revitVersion` where applicable. Use `eventType` to filter event statistics, including the event totals in `overview`
+and the event breakdown by Revit version in `events/revit-versions`. In user details, `topCommands` entries
+include `displayName` when a command name is available.
 
 ## API Endpoints
 
