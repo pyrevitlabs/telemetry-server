@@ -214,7 +214,7 @@ public abstract class BaseIntegrationTest : WebApplicationFactory<Program>, IAsy
         await Assert.That(overview.ActiveUsers).IsEqualTo(1L);
         await Assert.That(overview.TotalEvents).IsEqualTo(1L);
 
-        string eventFilter = $"{filter}&eventType=app-startup";
+        string eventFilter = $"{filter}&eventType=app-startup&username=TeStUsEr";
         EventStatisticsDto[]? events =
             await Client.GetFromJsonAsync<EventStatisticsDto[]>($"/api/v2/statistics/events?{eventFilter}");
         EventStatisticsDto revitEvent = events!.Single();
@@ -229,9 +229,13 @@ public abstract class BaseIntegrationTest : WebApplicationFactory<Program>, IAsy
         await Assert.That(version.Count).IsEqualTo(1L);
 
         StatisticsOverviewDto? filteredOverview = await Client.GetFromJsonAsync<StatisticsOverviewDto>(
-            $"/api/v2/statistics/overview?{filter}&eventType=missing");
+            $"/api/v2/statistics/overview?{filter}&eventType=missing&username=TeStUsEr");
         await Assert.That(filteredOverview!.TotalEvents).IsEqualTo(0L);
         await Assert.That(filteredOverview.TotalCommandExecutions).IsEqualTo(2L);
+
+        UserDetailDto? user = await Client.GetFromJsonAsync<UserDetailDto>(
+            $"/api/v2/statistics/users/TeStUsEr?{filter}");
+        await Assert.That(user!.Username).IsEqualTo("testuser");
     }
 
     [Test]

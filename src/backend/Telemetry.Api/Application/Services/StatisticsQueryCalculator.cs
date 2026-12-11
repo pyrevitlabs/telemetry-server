@@ -313,8 +313,9 @@ public static class StatisticsQueryCalculator
     /// </summary>
     public static UserDetailDto? UserDetail(string username, IEnumerable<CommandUsageDaily> commands)
     {
+        string normalizedUsername = StatisticsUsername.Normalize(username);
         CommandUsageDaily[] rows = commands
-            .Where(item => string.Equals(item.Username, username, StringComparison.OrdinalIgnoreCase))
+            .Where(item => item.Username == normalizedUsername)
             .ToArray();
         if (rows.Length == 0)
         {

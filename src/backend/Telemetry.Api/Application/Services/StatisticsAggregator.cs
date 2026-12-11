@@ -27,7 +27,7 @@ public sealed class StatisticsAggregator
             }
 
             CommandKey key = new(
-                Normalize(record.Username),
+                StatisticsUsername.Normalize(record.Username),
                 Normalize(record.CommandExtension),
                 Normalize(record.CommandUniqueName),
                 Normalize(record.RevitVersion));
@@ -65,7 +65,7 @@ public sealed class StatisticsAggregator
             }
 
             EventKey key = new(
-                Normalize(record.Username),
+                StatisticsUsername.Normalize(record.Username),
                 Normalize(record.EventType),
                 Normalize(record.RevitVersion));
 

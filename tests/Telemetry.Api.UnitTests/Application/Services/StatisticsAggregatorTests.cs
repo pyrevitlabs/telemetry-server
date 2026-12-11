@@ -15,7 +15,7 @@ public class StatisticsAggregatorTests
             Scripts =
             [
                 Script(day.AddHours(1), " user ", " ext ", " command ", "Name", "2026", 0),
-                Script(day.AddHours(2), "user", "ext", "command", "Renamed", "2026", 1),
+                Script(day.AddHours(2), "USER", "ext", "command", "Renamed", "2026", 1),
                 Script(day.AddHours(3), "user", "ext", "command", "Name", "2026", 2),
                 Script(day.AddHours(4), "user", "ext", "command", "Name", "2026", 10),
                 Script(day.AddHours(5), "user", "ext", "command", "Name", "2026", 99),
@@ -27,6 +27,7 @@ public class StatisticsAggregatorTests
             .AggregateCommandsAsync(day, 10, source, CancellationToken.None);
         CommandUsageDaily item = result.Single();
 
+        await Assert.That(item.Username).IsEqualTo("user");
         await Assert.That(item.ExecutionCount).IsEqualTo(5);
         await Assert.That(item.SuccessCount).IsEqualTo(1);
         await Assert.That(item.ErrorCount).IsEqualTo(2);
@@ -45,7 +46,7 @@ public class StatisticsAggregatorTests
             Events =
             [
                 Event(day.AddTicks(1), "user", "opened", "2026", false),
-                Event(day.AddHours(1), "user", "opened", "2026", true),
+                Event(day.AddHours(1), "User", "opened", "2026", true),
                 Event(day.AddDays(1), "user", "opened", "2026", true)
             ]
         };
@@ -54,6 +55,7 @@ public class StatisticsAggregatorTests
             .AggregateEventsAsync(day, 10, source, CancellationToken.None);
         EventUsageDaily item = result.Single();
 
+        await Assert.That(item.Username).IsEqualTo("user");
         await Assert.That(item.EventCount).IsEqualTo(2);
         await Assert.That(item.CancelCount).IsEqualTo(1);
         await Assert.That(item.LastEventUtc).IsEqualTo(day.AddHours(1));

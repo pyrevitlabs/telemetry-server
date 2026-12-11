@@ -195,7 +195,8 @@ internal sealed class MongoNativeStatisticsQueryService : IStatisticsQueryServic
 
         if (!string.IsNullOrWhiteSpace(filter.Username))
         {
-            query &= Builders<CommandUsageDaily>.Filter.Eq(item => item.Username, filter.Username);
+            string username = StatisticsUsername.Normalize(filter.Username);
+            query &= Builders<CommandUsageDaily>.Filter.Eq(item => item.Username, username);
         }
 
         return query;
@@ -228,7 +229,8 @@ internal sealed class MongoNativeStatisticsQueryService : IStatisticsQueryServic
 
         if (!string.IsNullOrWhiteSpace(filter.Username))
         {
-            query &= Builders<EventUsageDaily>.Filter.Eq(item => item.Username, filter.Username);
+            string username = StatisticsUsername.Normalize(filter.Username);
+            query &= Builders<EventUsageDaily>.Filter.Eq(item => item.Username, username);
         }
 
         return query;

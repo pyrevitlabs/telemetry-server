@@ -196,7 +196,8 @@ internal sealed class EfStatisticsQueryService : IStatisticsQueryService
 
         if (!string.IsNullOrWhiteSpace(filter.Username))
         {
-            query = query.Where(item => item.Username == filter.Username);
+            string username = StatisticsUsername.Normalize(filter.Username);
+            query = query.Where(item => item.Username == username);
         }
 
         return query;
@@ -229,7 +230,8 @@ internal sealed class EfStatisticsQueryService : IStatisticsQueryService
 
         if (!string.IsNullOrWhiteSpace(filter.Username))
         {
-            query = query.Where(item => item.Username == filter.Username);
+            string username = StatisticsUsername.Normalize(filter.Username);
+            query = query.Where(item => item.Username == username);
         }
 
         return query;
